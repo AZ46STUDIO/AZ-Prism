@@ -32,6 +32,18 @@ window:show()
 
 A Rojo mapping is supplied in `default.project.json`. Create the window from a LocalScript; `examples/Example.luau` uses a relative require that may need adjustment when copied into your experience. A full walkthrough lives in [`examples/Example.luau`](examples/Example.luau).
 
+### Standalone loader (supported environments only)
+
+After these changes are merged into `main`, an environment that explicitly supports both `game:HttpGet` and `loadstring` can load the generated bundle:
+
+```lua
+local AZPrism = loadstring(game:HttpGet("https://raw.githubusercontent.com/AZ46STUDIO/AZ-Prism/main/dist/AZ-Prism.lua"))()
+```
+
+The more defensive [`loader.luau`](loader.luau) reports download/compile failures. This executes remote code: only use a trusted URL; `main` is mutable, so pin to a reviewed commit or release for reproducibility. Standard Roblox Studio normally does not expose this client-side loading workflow: use the Rojo module setup above instead. HTTP, `loadstring`, executor compatibility and real Roblox behavior have **not** been tested here.
+
+Build locally with `npm run build`; `npm run test:all` checks the committed bundle is up to date, runs the unit suite and tests the bundle/loader against mocks. The generated `dist/AZ-Prism.lua` is committed so the URL does not require a build on the user's device.
+
 ## Features
 
 | Area | State |
@@ -71,7 +83,7 @@ callbacks first, then tears down tracked resources in reverse order.
 
 ```bash
 npm install
-npm test          # 145 tests, Luau-WASM runner with Roblox API stubs
+npm run test:all  # 146 unit tests + standalone bundle/loader mock tests
 npm test -- --filter color
 ```
 
@@ -87,12 +99,12 @@ in Roblox Studio or an executor and are **not** claimed as tested.
 
 ## Status
 
-- **Tested (automated):** 145/145 tests pass (`npm test`, 2026-11-29) against Luau-WASM and Roblox stubs, including settings/config, 15 theme palettes, privacy checks and extension logic.
+- **Tested (automated):** 146/146 unit tests pass (`npm test`, 2026-11-29) against Luau-WASM and Roblox stubs, including settings/config, 15 theme palettes, privacy checks and extension logic.
 - **Implemented, not yet Roblox-tested:** rendering, real TweenService, dragging/resizing, gamepad/touch, audio playback and executor filesystem behavior.
 - **Partially implemented:** theme/config settings UI, AZotify player and key adapter. The key UI is **not security**; access must be enforced server-side. The key field is visible and never persisted. No key backend is included.
-- **Still open:** 200+ icons (currently 53), full audio UI and persistence, password masking, controller focus restore, picker presets, release bundle, and other roadmap items. See [limitations](docs/LIMITATIONS.md) and [roadmap](docs/ROADMAP.md).
+- **Still open:** 200+ icons (currently 53), full audio UI and persistence, password masking, controller focus restore, picker presets, Roblox runtime verification, and other roadmap items. See [limitations](docs/LIMITATIONS.md) and [roadmap](docs/ROADMAP.md).
 - **Privacy:** config files are plain JSON. Arbitrary input fields are excluded by default; opt in only for non-sensitive values, and never store tokens or keys via custom data.
-- **Delivery:** no `dist` bundle or loadstring build is provided yet; use the module tree via Rojo or an equivalent mapping. Full API examples: [docs/API.md](docs/API.md).
+- **Delivery:** generated standalone bundle and loader are included and mock-tested; no published release and no real executor test. Full API examples: [docs/API.md](docs/API.md).
 
 ## Design principles
 

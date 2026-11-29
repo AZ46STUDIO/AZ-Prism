@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · UI/Elements/Dropdown
 -- Single- and multi-select dropdown with optional search, categories and
 -- descriptions. The popup renders in the window's overlay layer (never

@@ -4,7 +4,7 @@
 
 Automated tests execute Luau in WASM with Roblox API stubs. No Studio, live Roblox experience, executor, actual touch/gamepad device, network audio or real TweenService has been tested. Mock success is not evidence of visual quality, performance, asset permissions or compatibility. Validate dragging/resizing, focus restoration, A/B and keyboard navigation, small screens, picker interaction and cleanup on actual devices before release.
 
-This tree requires module installation (e.g. Rojo); there is currently **no built single-file loadstring distribution**, atlas PNG, or release artifact. A raw source tree cannot be loaded with one `loadstring` call. Glyph rendering varies by font. The registry contains 53 built-in icons, not the 200+ target.
+The generated `dist/AZ-Prism.lua` is a self-contained bundle and `loader.luau` downloads it for environments supporting `game:HttpGet` and `loadstring`; neither HTTP nor execution has been tested in an actual executor. Standard Roblox Studio normally requires the module-tree/Rojo installation, not the client-side HTTP loader. There is no published release or icon atlas PNG. A raw source tree cannot be loaded with one `loadstring` call. Remote code can change: pin a reviewed commit or release and only trust known sources. Glyph rendering varies by font. The registry contains 53 built-in icons, not the 200+ target.
 
 ## Files and privacy
 

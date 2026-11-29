@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · UI/Dialog
 -- Modal confirmation dialogs (incl. critical actions).
 --

@@ -1,4 +1,6 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 -- AZ-Prism · UI/Elements/RangeSlider
 -- Two-handle min/max range slider (AZ-Prism extra — Obsidian has none).
 --

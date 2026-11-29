@@ -10,7 +10,7 @@
 --  Quick start:
 --    local AZPrism = loadstring(game:HttpGet(url))()
 --    local win = AZPrism.createWindow({ title = "Mein Hub" })
---    local tab = win:addTab({ id = "main", label = "Home", icon = "media.home" })
+--    local tab = win:addTab({ id = "main", label = "Home", icon = "nav.home" })
 --    local group = tab:addGroup({ id = "general", title = "Allgemein" })
 --    group:addToggle({ id = "god", label = "God Mode", callback = print })
 -- =====================================================================

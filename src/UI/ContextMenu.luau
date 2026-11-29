@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · UI/ContextMenu
 -- Right-click / long-press context menu with icons, separators, disabled
 -- items and one submenu level.

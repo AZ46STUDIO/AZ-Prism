@@ -1,4 +1,5 @@
 --!strict
+local TweenService = game:GetService("TweenService")
 -- AZ-Prism · UI/Elements/Button
 -- Full-width button with optional icon and loading state.
 

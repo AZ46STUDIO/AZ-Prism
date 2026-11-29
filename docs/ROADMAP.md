@@ -45,7 +45,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 | 2.12 | Dokumentation Hide/Minimize/Close/Unload-Unterschiede | ✅ | Lebenszyklus-Tabelle in `docs/ARCHITECTURE.md`, Verhalten in `README.md` („Lifecycle") |
 | 2.13 | Minimale Elemente für ein nutzbares Grundgerüst (Label, Button, Toggle, Slider, Input, Divider, Tooltip) | ✅ | Basis-Elemente und Tooltip implementiert und gegen Stubs getestet. |
 | 2.14 | Beispielscript (`examples/Example.luau`) | 🟡 | geschrieben, noch nicht in Roblox ausgeführt |
-| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **145 Tests grün** (Core + UI + Dropdown + ColorPicker + Phase-3-Rest); **kein** Roblox-Laufzeittest |
+| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **146 Tests grün** (Core + UI + Dropdown + ColorPicker + Phase-3-Rest); **kein** Roblox-Laufzeittest |
 
 ## Phase 3 — UI-Elemente
 
@@ -119,8 +119,13 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
   JSON, Animation-Policy) **plus** UI-Smoke (Fenster, Tabs, Gruppen, alle sechs
   Elemente, Loading, Notify, Unload) gegen Roblox-API-Stubs.
   Ausführung: `npm test` → `tests/run.mjs` (`@luau-rs/luau`, Luau-WASM).
-  **Stand: 145 Tests, 0 Fehler (18 Dateien).**
+  **Stand: 146 Tests, 0 Fehler (19 Dateien).**
 - **Nicht automatisierbar hier:** echtes Roblox-GUI (Drag, Rendering, Gamepad-Fokus,
   Audio, Dateisystem der Umgebung). Solche Punkte werden als „manuell in Studio/
   Executor zu prüfen" gekennzeichnet und **nicht** als getestet ausgegeben.
 - Kein Behaupten von „fehlerfrei", ohne Testnachweis.
+
+### Standalone-Build
+
+- `npm run build` erzeugt `dist/AZ-Prism.lua`; `loader.luau` lädt den Build von `main`, sobald diese Änderung dort gemergt ist. `npm run test:all` prüft Build-Konsistenz, 146 Unit-Tests und Bundle/Loader mit Mocks.
+- Roblox Studio, HTTP-/Executor-Loader und echte TweenService-Gerätepfade sind nicht getestet. Kein veröffentlichter Release.

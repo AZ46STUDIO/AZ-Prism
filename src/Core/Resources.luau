@@ -59,26 +59,20 @@ function Resources._destroyEntry(entry: any)
 	if entry == nil then
 		return
 	end
-	local t = type(entry)
-	if t == "function" then
+	local kind = typeof(entry)
+	if type(entry) == "function" then
 		pcall(entry)
-	elseif t == "table" then
-		if typeof(entry) == "Instance" then
-			pcall(function()
-				entry:Destroy()
-			end)
-		elseif entry.Connected ~= nil and type(entry.Disconnect) == "function" then
-			pcall(function()
-				entry:Disconnect()
-			end)
+	elseif kind == "Instance" then
+		pcall(function() entry:Destroy() end)
+	elseif kind == "RBXScriptConnection" then
+		pcall(function() entry:Disconnect() end)
+	elseif type(entry) == "table" then
+		if entry.Connected ~= nil and type(entry.Disconnect) == "function" then
+			pcall(function() entry:Disconnect() end)
 		elseif type(entry.destroyAll) == "function" then
-			pcall(function()
-				entry:destroyAll()
-			end)
+			pcall(function() entry:destroyAll() end)
 		elseif type(entry.destroy) == "function" then
-			pcall(function()
-				entry:destroy()
-			end)
+			pcall(function() entry:destroy() end)
 		end
 	end
 end
