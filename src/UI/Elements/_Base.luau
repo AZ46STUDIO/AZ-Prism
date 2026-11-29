@@ -29,6 +29,8 @@ export type BaseHandle = {
 	_applyDisabled: (self: any) -> (),
 }
 
+local Tooltip = require(script.Parent.Parent.Tooltip)
+
 local Base = {}
 
 -- Creates the base handle + standard row (inline layout by default).
@@ -114,6 +116,8 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 		_destroyed = false,
 		onChangedSignal = Signal.new(),
 		tooltip = cfg.tooltip,
+		_default = cfg.default,
+		_dependsOn = if type(cfg.dependsOn) == "table" then cfg.dependsOn else nil,
 	}
 
 	function handle:setLabel(text: string)
@@ -134,7 +138,26 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 
 	function handle:setTooltip(text: string?)
 		handle.tooltip = text
-		-- Full tooltip UI ships in Phase 3; storing keeps API stable.
+		if text and text ~= "" and not handle._destroyed then
+			Tooltip.attach(row, text, ctx)
+		else
+			Tooltip.detach(row)
+		end
+	end
+
+	--- Restores the construction default (user action → fires callback).
+	function handle:reset()
+		if handle._destroyed then
+			return
+		end
+		local d = handle._default
+		if d == nil then
+			return
+		end
+		if handle.setValue then
+			handle:setValue(d)
+		end
+		handle:fireChanged(if handle.getValue then handle:getValue() else d)
 	end
 
 	function handle:onChanged(cb: (any) -> ())
@@ -151,6 +174,9 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 			local Util = require(script.Parent.Parent.Parent.Core.Util)
 			Util.safeCallback(cb, nil, value)
 		end
+		if group and group._evalDependencies and not group._destroyed then
+			group:_evalDependencies()
+		end
 	end
 
 	function handle:_applyDisabled()
@@ -166,10 +192,7 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 			return
 		end
 		handle.disabled = disabled
-		if handle._onDisabled then
-			handle:_onDisabled(disabled)
-		end
-		handle:_applyDisabled()
+		handle:_applyDisabled() -- calls _onDisabled exactly once
 	end
 
 	function handle:destroy()
@@ -178,6 +201,7 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 		end
 		handle._destroyed = true
 		handle.onChangedSignal:Destroy()
+		Tooltip.detach(row)
 		Style.unregister(ctx, row)
 		for _, child in ipairs(row:GetDescendants()) do
 			Style.unregister(ctx, child)
@@ -210,6 +234,40 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 	end
 
 	group:_registerElement(handle)
+	if cfg.tooltip and cfg.tooltip ~= "" then
+		handle:setTooltip(cfg.tooltip)
+	end
+
+	-- resettable: small ↺ button next to the label (inline rows)
+	if cfg.resettable then
+		local rb = Instance.new("TextButton")
+		rb.Name = "reset"
+		rb.AutoButtonColor = false
+		rb.BackgroundTransparency = 1
+		rb.BorderSizePixel = 0
+		rb.Font = Enum.Font.GothamMedium
+		rb.TextSize = 13
+		rb.Text = "↺"
+		rb.TextColor3 = Color3.fromRGB(118, 126, 138)
+		rb.Selectable = true
+		rb.Size = UDim2.fromOffset(18, 18)
+		rb.Position = UDim2.new(1, -22, 0, 2)
+		rb.ZIndex = 3
+		rb.MouseEnter:Connect(function()
+			rb.TextColor3 = Color3.fromRGB(233, 236, 241)
+		end)
+		rb.MouseLeave:Connect(function()
+			rb.TextColor3 = Color3.fromRGB(118, 126, 138)
+		end)
+		rb.MouseButton1Click:Connect(function()
+			if not handle._destroyed and not handle.disabled then
+				handle:reset()
+			end
+		end)
+		rb.Parent = label
+		handle._resetBtn = rb
+	end
+
 	return handle, row, label, control
 end
 

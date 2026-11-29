@@ -257,8 +257,48 @@ function Group.setVisible(self: GroupHandle, visible: boolean)
 end
 
 -- Called by element modules after building their row.
+function Group._evalDependencies(self: GroupHandle)
+	for _, el in ipairs(self.elements) do
+		local dep = el._dependsOn
+		if dep and type(dep.id) == "string" and not el._destroyed then
+			local other = Group.getElement(self, dep.id)
+			if other and other.getValue and other ~= el then
+				local ov = other:getValue()
+				local want = dep.value
+				local match: boolean
+				if type(want) == "table" then
+					match = false
+					for _, w in ipairs(want) do
+						if w == ov then
+							match = true
+							break
+						end
+					end
+				else
+					match = ov == want
+				end
+				el:setVisible(match)
+			end
+		end
+	end
+end
+
+--- Re-evaluates all dependsOn rules. Called automatically on user-driven
+--- changes (fireChanged); call explicitly after bulk programmatic setValue
+--- (e.g. config load).
+function Group.refreshDependencies(self: GroupHandle)
+	self:_evalDependencies()
+end
+
 function Group._registerElement(self: GroupHandle, handle: any)
 	table.insert(self.elements, handle)
+	if handle._dependsOn then
+		task.defer(function()
+			if not self._destroyed then
+				self:_evalDependencies()
+			end
+		end)
+	end
 	if not self.collapsed then
 		task.defer(function()
 			if not self._destroyed then
@@ -328,6 +368,30 @@ end
 
 function Group.addDropdown(self: GroupHandle, cfg: any): any
 	return Elements.Dropdown.create(self.ctx, self, cfg)
+end
+
+function Group.addKeybind(self: GroupHandle, cfg: any): any
+	return Elements.KeybindBox.create(self.ctx, self, cfg)
+end
+
+function Group.addProgress(self: GroupHandle, cfg: any): any
+	return Elements.Progress.create(self.ctx, self, cfg)
+end
+
+function Group.addSegmented(self: GroupHandle, cfg: any): any
+	return Elements.Segmented.create(self.ctx, self, cfg)
+end
+
+function Group.addRangeSlider(self: GroupHandle, cfg: any): any
+	return Elements.RangeSlider.create(self.ctx, self, cfg)
+end
+
+function Group.addIconPicker(self: GroupHandle, cfg: any): any
+	return Elements.IconPicker.create(self.ctx, self, cfg)
+end
+
+function Group.addImagePicker(self: GroupHandle, cfg: any): any
+	return Elements.ImagePicker.create(self.ctx, self, cfg)
 end
 
 return Group

@@ -506,6 +506,19 @@ instanceMeta = {
 			return
 		end
 		props[key] = value
+		-- fire GetPropertyChangedSignal listeners for this property
+		local sigs = rawget(self, "__propSignals")
+		local list = sigs and sigs[key]
+		if list then
+			for i = #list, 1, -1 do
+				local c = list[i]
+				if c.Connected and c.fn then
+					c.fn()
+				else
+					table.remove(list, i)
+				end
+			end
+		end
 	end,
 }
 
@@ -628,21 +641,43 @@ function instanceMeta.methods.WaitForChild(self, name: string, _timeout: number?
 	error("WaitForChild timeout: " .. name)
 end
 
-function instanceMeta.methods.GetPropertyChangedSignal(self, _property: string)
-	local connections = {}
+function instanceMeta.methods.GetPropertyChangedSignal(self, property: string)
+	-- Per-instance, per-property connection lists; __newindex fires them
+	-- (mirrors Roblox's GetPropertyChangedSignal).
+	local all = rawget(self, "__propSignals")
+	if all == nil then
+		all = {}
+		rawset(self, "__propSignals", all)
+	end
+	local list = all[property]
+	if list == nil then
+		list = {}
+		all[property] = list
+	end
+	local function makeConn(fn)
+		local conn = {
+			Connected = true,
+			fn = fn,
+			Disconnect = function(c)
+				c.Connected = false
+			end,
+		}
+		return conn
+	end
 	return {
 		Connect = function(_, fn)
-			local conn = {
-				Connected = true,
-				Disconnect = function(c)
-					c.Connected = false
-				end,
-			}
-			connections[#connections + 1] = { conn = conn, fn = fn }
+			local conn = makeConn(fn)
+			list[#list + 1] = conn
 			return conn
 		end,
 		Once = function(_, fn)
-			return ({ Connect = function(_, f) return ({ Connected = true, Disconnect = function(c) c.Connected = false end }) end }) :Connect(fn)
+			local conn
+			conn = makeConn(function()
+				conn.Connected = false
+				fn()
+			end)
+			list[#list + 1] = conn
+			return conn
 		end,
 	}
 end
@@ -755,6 +790,13 @@ UserInputService = {
 	LastInputType = Enum.UserInputType.None,
 	GetLastInputType = function()
 		return Enum.UserInputType.None
+	end,
+	GetMouseLocation = function(_self)
+		local p = rawget(_G, "__mouseLocation")
+		if type(p) == "table" then
+			return Vector2.new(tonumber(p.x) or 0, tonumber(p.y) or 0)
+		end
+		return Vector2.new(0, 0)
 	end,
 	IsKeyDown = function(_self, _keyCode)
 		return false

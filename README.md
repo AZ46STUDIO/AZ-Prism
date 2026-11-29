@@ -51,7 +51,7 @@ A full walkthrough lives in [`examples/Example.luau`](examples/Example.luau).
 | Code-drawn AZ-Prism logo & chrome icons (zero uploaded assets) | implemented |
 | Idempotent `unload()` with Resources registry (connections, UI, teardowns) | implemented + tested |
 | Dropdowns + self-developed color picker (SV, hue, alpha, HEX/RGB) | implemented + tested (Phase 3) |
-| Dialogs, context menus | planned (Phase 3) |
+| Dialogs, context menus, tooltips, keybind capture, progress, segmented, range slider, icon/image pickers | implemented + tested (Phase 3) |
 | 200+ icon library, AZotify, key system | planned (Phase 5 — goal, not current count) |
 
 See [`docs/FEATURE_COMPARISON.md`](docs/FEATURE_COMPARISON.md) for the honest
@@ -94,9 +94,8 @@ in Roblox Studio or an executor and are **not** claimed as tested.
 - **Implemented, not yet Roblox-tested:** everything visual — pixels, animations
   with real TweenService, drag/resize, gamepad/touch behavior, loading screen
   appearance, logo aesthetics.
-- **Planned:** Phase 3 remainder (dialogs, context menus),
-  Phase 4 theme pack + theme editor, Phase 5 (icons ≥200 = goal, AZotify,
-  key system), Phase 6 docs/release.
+- **Planned:** Phase 4 theme pack + theme editor + config UI,
+  Phase 5 (icons ≥200 = goal, AZotify, key system), Phase 6 docs/release.
 - **Known limitations:** see `docs/FEATURE_COMPARISON.md` and the roadmap
   notes. No secret keys are ever stored client-side; local-only key checks
   are not presented as security.

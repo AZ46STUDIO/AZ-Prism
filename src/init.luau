@@ -117,8 +117,24 @@ function AZPrism.createLoading(opts: any?): any
 end
 
 function AZPrism.getWindow(): any?
-	return state.window
+	local w = state.window
+	if w and w.destroyed then
+		return nil -- destroyed window must not serve overlays (Dialog/ContextMenu)
+	end
+	return w
 end
+
+--// Dialog / ContextMenu ------------------------------------------------------
+-- (loaded lazily to keep the require graph acyclic: these modules receive
+--  the window accessor via _bind instead of requiring src/init)
+
+local Dialog = require(script.UI.Dialog)
+local ContextMenu = require(script.UI.ContextMenu)
+Dialog._bind(AZPrism.getWindow)
+ContextMenu._getWindow = AZPrism.getWindow
+AZPrism.Dialog = Dialog
+AZPrism.ContextMenu = ContextMenu
+AZPrism.Tooltip = require(script.UI.Tooltip)
 
 --// Theme --------------------------------------------------------------------
 

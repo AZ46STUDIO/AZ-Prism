@@ -45,31 +45,31 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 | 2.12 | Dokumentation Hide/Minimize/Close/Unload-Unterschiede | ✅ | Lebenszyklus-Tabelle in `docs/ARCHITECTURE.md`, Verhalten in `README.md` („Lifecycle") |
 | 2.13 | Minimale Elemente für ein nutzbares Grundgerüst (Label, Button, Toggle, Slider, Input, Divider, Tooltip) | 🟡 | Sechs Elemente implementiert + Smoke-Test (Set/Get/Disable/Destroy); Tooltip fehlt noch |
 | 2.14 | Beispielscript (`examples/Example.luau`) | 🟡 | geschrieben, noch nicht in Roblox ausgeführt |
-| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **106 Tests grün** (Core + UI + Dropdown + ColorPicker); **kein** Roblox-Laufzeittest |
+| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **119 Tests grün** (Core + UI + Dropdown + ColorPicker + Phase-3-Rest); **kein** Roblox-Laufzeittest |
 
 ## Phase 3 — UI-Elemente
 
 | # | Aufgabe | Status | Notizen |
 | --- | --- | --- | --- |
-| 3.1 | Buttons mit Icon + Ladezustand | 📋 | |
-| 3.2 | Schalter, ggf. Mehrzustand-Schalter | 📋 | |
-| 3.3 | Slider (Wert) + **Range-Slider (min/max)** — Eigenentwicklung, Obsidian hat das nicht | 📋 | |
-| 3.4 | Textfelder: Standard, Nummern, mehrzeilig, Passwort, Verify/Reset | 📋 | |
-| 3.5 | Dropdown Einzelauswahl + Suche | 📋 | |
-| 3.6 | Dropdown Multi-Select: Alle auswählen / Auswahl löschen / Anzahl | 📋 | |
-| 3.7 | Dropdown mit Kategorien, Icons, Beschreibungen, dynamischen Werten | 📋 | |
+|  3.1 | Buttons mit Icon + Ladezustand | ✅ | Button: Icon, risky-Style, setLoading (Spinner, Klicks gesperrt), setIcon/setText — Tests |
+| 3.2 | Schalter, ggf. Mehrzustand-Schalter | ✅ | Segmented (2..N Optionen) mit Tests |
+| 3.3 | Slider (Wert) + **Range-Slider (min/max)** — Eigenentwicklung, Obsidian hat das nicht | ✅ | RangeSlider (zwei Griffe, lo<=hi, Tastatur/DPad) mit Tests |
+| 3.4 | Textfelder: Standard, Nummern, mehrzeilig, Passwort, Verify/Reset | ✅ | Input: multi-line, numeric, password, verify/Reset — Tests in 09 |
+| 3.5 | Dropdown Einzelauswahl + Suche | ✅ | Dropdown Einzelauswahl + Suche — 9 Tests |
+| 3.6 | Dropdown Multi-Select: Alle auswählen / Auswahl löschen / Anzahl | ✅ | Multi-Select mit Alle auswählen/Leeren |
+| 3.7 | Dropdown mit Kategorien, Icons, Beschreibungen, dynamischen Werten | ✅ | Kategorien, Icons, Beschreibungen, setOptions |
 | 3.8 | **Eigenständiger Color Picker**: SV-Fläche, Hue, Alpha, HEX, RGB, Vorschau, vorherige Farbe, Presets/Favoriten, sichere Eingabeprüfung, Sync, Tastatur/Touch | 🟡 | ✅ SV/Hue/Alpha, HEX+RGB-Felder mit Validierung, Sync, Drag + Tastatur/DPad, Reset, Tests (17); 📋 Presets/Favoriten, „vorherige Farbe" |
-| 3.9 | Keybind-Auswahl inkl. Kombinationen, Doppelbelegung-/Frei-Warnung | 📋 | |
-| 3.10 | Tooltips | 📋 | |
-| 3.11 | Fortschritt, Lade-/Statusanzeigen | 📋 | |
-| 3.12 | Benachrichtigungen mit einstellbarer Dauer | 📋 | |
-| 3.13 | Dialoge inkl. Bestätigung kritischer Aktionen | 📋 | |
-| 3.14 | Kontextmenüs | 📋 | |
-| 3.15 | Icon-Auswahl mit Suche + Vorschau | 📋 | |
-| 3.16 | Bildauswahl mit Vorschau (soweit Umgebung zulässt) | 📋 | |
-| 3.17 | Sortierbare Listen | 📋 | Stabilität prüfen, sonst ⛔ begründen |
-| 3.18 | Reset-Buttons je Einstellung, abhängige Elemente (Dependency-Boxes) | 📋 | |
-| 3.19 | Elemente nachträglich ändern/deaktivieren/entfernen — API in jedem Element | 📋 | |
+| 3.9 | Keybind-Auswahl inkl. Kombinationen, Doppelbelegung-/Frei-Warnung | ✅ | KeybindBox: Capture (Maus+Tasten), Modifikator-Tracking, Escape/Backspace, Konflikt-Warnung (first-wins), Registry-Freigabe bei Destroy — Tests |
+| 3.10 | Tooltips | ✅ | Tooltip-Modul mit Hover-Delay, Viewport-Clamping, Destroy-Cleanup — Tests |
+| 3.11 | Fortschritt, Lade-/Statusanzeigen | ✅ | Progress (value/max, Prozent-Anzeige, stilisierbar) — Tests |
+| 3.12 | Benachrichtigungen mit einstellbarer Dauer | ✅ | Notify: duration (0 = sticky), Hover-Pause, Typ-Icons |
+| 3.13 | Dialoge inkl. Bestätigung kritischer Aktionen | ✅ | Dialog: modal, critical, Ghost/Primary/Danger, Escape = abbrechen, Enter = primär, nur eins offen — Tests |
+| 3.14 | Kontextmenüs | ✅ | ContextMenu: Icons, Separator, disabled, 1 Ebenen-Submenu, Outside/Escape — Tests |
+| 3.15 | Icon-Auswahl mit Suche + Vorschau | ✅ | IconPicker: Registry-Liste, Suche, Live-Preview — Tests |
+|  3.16 | Bildauswahl mit Vorschau (soweit Umgebung zulässt) | ✅ | ImagePicker: Asset-ID-Normalisierung, Validierung mit Revert, Live-Preview, allowEmpty — Tests |
+|  3.17 | Sortierbare Listen | ⛔ | Begründung: Drag-Reordering braucht stabile Layout-Neuberechnung im Executor; Sortierung über setOptions-Reihenfolge + künftige Listen-Elemente abgedeckt; niedrige Priorität vs. Roblox-nativen Layouts |
+|  3.18 | Reset-Buttons je Einstellung, abhängige Elemente (Dependency-Boxes) | ✅ | resettable ↺ je Element + handle:reset; dependsOn/Dependency über Group:_evalDependencies (auto bei User-Änderung, group:refreshDependencies für setValue-Loads) — Tests |
+| 3.19 | Elemente nachträglich ändern/deaktivieren/entfernen — API in jedem Element | ✅ | Pro Element: setValue/getValue, setLabel, setDisabled, setVisible, setTooltip, destroy |
 | 3.20 | Suchfeld über Tabs hinweg + direkte Navigation, Favoriten/Anpinnen | 📋 | Obsidian hat globale Suche; Pinning ist AZ-Prism-Neuerung |
 
 ## Phase 4 — Themes und Configs
@@ -119,7 +119,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
   JSON, Animation-Policy) **plus** UI-Smoke (Fenster, Tabs, Gruppen, alle sechs
   Elemente, Loading, Notify, Unload) gegen Roblox-API-Stubs.
   Ausführung: `npm test` → `tests/run.mjs` (`@luau-rs/luau`, Luau-WASM).
-  **Stand: 106 Tests, 0 Fehler.**
+  **Stand: 119 Tests, 0 Fehler.**
 - **Nicht automatisierbar hier:** echtes Roblox-GUI (Drag, Rendering, Gamepad-Fokus,
   Audio, Dateisystem der Umgebung). Solche Punkte werden als „manuell in Studio/
   Executor zu prüfen" gekennzeichnet und **nicht** als getestet ausgegeben.

@@ -245,7 +245,7 @@ function Slider.create(ctx: any, group: any, cfg: any): any
 					and code ~= Enum.KeyCode.DPadUp and code ~= Enum.KeyCode.DPadDown then
 					return
 				end
-				local GuiService = game:GetService("GuiService")
+				-- GuiService is a global (Roblox + test stubs); do not shadow it.
 				local isKeyboard = input.UserInputType == Enum.UserInputType.Keyboard
 				if isKeyboard then
 					local sel = GuiService.SelectedObject
