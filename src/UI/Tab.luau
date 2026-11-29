@@ -384,4 +384,34 @@ function Tab.destroy(self: TabHandle)
 	self.container:Destroy()
 end
 
+--// Pinning (3.20) ----------------------------------------------------------
+
+--- Pins the tab to the top of the sidebar (negative LayoutOrder).
+function Tab.setPinned(self: TabHandle, pinned: boolean)
+	self.pinned = pinned == true
+	self.button.LayoutOrder = if self.pinned then self._order - 1000 else self._order
+	if self.pinned and not self._pinMark then
+		local dot = Instance.new("Frame")
+		dot.Name = "pin-dot"
+		dot.AnchorPoint = Vector2.new(1, 0.5)
+		dot.Position = UDim2.new(1, -6, 0.5, 0)
+		dot.Size = UDim2.fromOffset(6, 6)
+		dot.BackgroundColor3 = Color3.fromRGB(124, 147, 255)
+		dot.BorderSizePixel = 0
+		dot.ZIndex = 3
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(1, 0)
+		c.Parent = dot
+		dot.Parent = self.button
+		self._pinMark = dot
+	elseif not self.pinned and self._pinMark then
+		self._pinMark:Destroy()
+		self._pinMark = nil
+	end
+end
+
+function Tab.isPinned(self: TabHandle): boolean
+	return self.pinned == true
+end
+
 return Tab

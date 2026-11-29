@@ -45,7 +45,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 | 2.12 | Dokumentation Hide/Minimize/Close/Unload-Unterschiede | ✅ | Lebenszyklus-Tabelle in `docs/ARCHITECTURE.md`, Verhalten in `README.md` („Lifecycle") |
 | 2.13 | Minimale Elemente für ein nutzbares Grundgerüst (Label, Button, Toggle, Slider, Input, Divider, Tooltip) | 🟡 | Sechs Elemente implementiert + Smoke-Test (Set/Get/Disable/Destroy); Tooltip fehlt noch |
 | 2.14 | Beispielscript (`examples/Example.luau`) | 🟡 | geschrieben, noch nicht in Roblox ausgeführt |
-| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **119 Tests grün** (Core + UI + Dropdown + ColorPicker + Phase-3-Rest); **kein** Roblox-Laufzeittest |
+| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **122 Tests grün** (Core + UI + Dropdown + ColorPicker + Phase-3-Rest); **kein** Roblox-Laufzeittest |
 
 ## Phase 3 — UI-Elemente
 
@@ -70,7 +70,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 |  3.17 | Sortierbare Listen | ⛔ | Begründung: Drag-Reordering braucht stabile Layout-Neuberechnung im Executor; Sortierung über setOptions-Reihenfolge + künftige Listen-Elemente abgedeckt; niedrige Priorität vs. Roblox-nativen Layouts |
 |  3.18 | Reset-Buttons je Einstellung, abhängige Elemente (Dependency-Boxes) | ✅ | resettable ↺ je Element + handle:reset; dependsOn/Dependency über Group:_evalDependencies (auto bei User-Änderung, group:refreshDependencies für setValue-Loads) — Tests |
 | 3.19 | Elemente nachträglich ändern/deaktivieren/entfernen — API in jedem Element | ✅ | Pro Element: setValue/getValue, setLabel, setDisabled, setVisible, setTooltip, destroy |
-| 3.20 | Suchfeld über Tabs hinweg + direkte Navigation, Favoriten/Anpinnen | 📋 | Obsidian hat globale Suche; Pinning ist AZ-Prism-Neuerung |
+| 3.20 | Suchfeld über Tabs hinweg + direkte Navigation, Favoriten/Anpinnen | ✅ | Palette (Ctrl+K/Win.openSearch): Tabs+Gruppen+Elemente, Filter, Pfeil-/Enter-Navigation, Outside/Escape; Tab-Pinning via setPinned (LayoutOrder + Marker) — Tests  Obsidian hat globale Suche; Pinning ist AZ-Prism-Neuerung |
 
 ## Phase 4 — Themes und Configs
 
@@ -119,7 +119,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
   JSON, Animation-Policy) **plus** UI-Smoke (Fenster, Tabs, Gruppen, alle sechs
   Elemente, Loading, Notify, Unload) gegen Roblox-API-Stubs.
   Ausführung: `npm test` → `tests/run.mjs` (`@luau-rs/luau`, Luau-WASM).
-  **Stand: 119 Tests, 0 Fehler.**
+  **Stand: 122 Tests, 0 Fehler.**
 - **Nicht automatisierbar hier:** echtes Roblox-GUI (Drag, Rendering, Gamepad-Fokus,
   Audio, Dateisystem der Umgebung). Solche Punkte werden als „manuell in Studio/
   Executor zu prüfen" gekennzeichnet und **nicht** als getestet ausgegeben.

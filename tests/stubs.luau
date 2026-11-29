@@ -622,6 +622,14 @@ function instanceMeta.methods.IsFocused(_self)
 	return false -- real TextBox:IsFocused(); tests never focus fields
 end
 
+function instanceMeta.methods.CaptureFocus(_self)
+	-- TextBox:CaptureFocus() no-op in tests
+end
+
+function instanceMeta.methods.ReleaseFocus(_self)
+	-- TextBox:ReleaseFocus() no-op in tests
+end
+
 function instanceMeta.methods.IsDescendantOf(self, ancestor)
 	local p = rawget(self, "__props").Parent
 	while p ~= nil do

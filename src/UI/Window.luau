@@ -495,6 +495,33 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 	self.resources = winResources
 	ctx.resources = winResources
 
+	-- Ctrl+K opens the global search palette (3.20)
+	do
+		local ctrlHeld = false
+		self.resources:addConnection(UserInputService.InputBegan:Connect(function(input, processed)
+			if processed or self.destroyed then
+				return
+			end
+			if input.UserInputType ~= Enum.UserInputType.Keyboard then
+				return
+			end
+			local n = input.KeyCode.Name
+			if n == "LeftControl" or n == "RightControl" then
+				ctrlHeld = true
+			elseif ctrlHeld and n == "K" then
+				self:openSearch()
+			end
+		end), "searchHotkeyDown")
+		self.resources:addConnection(UserInputService.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Keyboard then
+				local n = input.KeyCode.Name
+				if n == "LeftControl" or n == "RightControl" then
+					ctrlHeld = false
+				end
+			end
+		end), "searchHotkeyUp")
+	end
+
 	-- Responsive layout watcher
 	self:_watchLayout()
 
@@ -887,6 +914,325 @@ function Window.destroy(self: WindowHandle)
 	-- Clean element connections/teardowns registered into the window ctx.
 	if self.resources and not self.resources:isDestroyed() then
 		self.resources:destroyAll() -- windowTeardown re-enters destroy() → no-op
+	end
+end
+
+--// Global search palette (3.20) --------------------------------------------
+
+local function collectSearchEntries(self: WindowHandle): { any }
+	local entries = {}
+	local function addGroups(tab: any, groups: any)
+		for _, g in ipairs(groups or {}) do
+			local gTitle = if g.titleLabel then g.titleLabel.Text else tostring(g.id)
+			table.insert(entries, { kind = "group", tab = tab, group = g, title = gTitle })
+			for _, el in ipairs(g.elements or {}) do
+				local t = if el.label and el.label.Text then el.label.Text else tostring(el.id)
+				if t ~= "" then
+					table.insert(entries, { kind = "element", tab = tab, group = g, element = el, title = t })
+				end
+			end
+		end
+	end
+	for _, tab in ipairs(self.tabs) do
+		local tTitle = if tab.label then tab.label.Text else tostring(tab.id)
+		table.insert(entries, { kind = "tab", tab = tab, title = tTitle })
+		addGroups(tab, tab.groups)
+		for _, st in ipairs(tab.subtabs or {}) do
+			addGroups(tab, st.groups)
+		end
+	end
+	return entries
+end
+
+function Window.closeSearch(self: WindowHandle)
+	if not self._searchOpen then
+		return
+	end
+	self._searchOpen = false
+	local d = self._search
+	self._search = nil
+	if d then
+		if d.outsideConn then
+			d.outsideConn:Disconnect()
+		end
+		if d.keyConn then
+			d.keyConn:Disconnect()
+		end
+		if d.gui then
+			for _, child in ipairs(d.gui:GetDescendants()) do
+				Style.unregister(self.ctx, child)
+			end
+			Style.unregister(self.ctx, d.gui)
+			d.gui:Destroy()
+		end
+	end
+	local set = (self.ctx :: any)._openPopups
+	if set and self._searchCloseFn then
+		set[self._searchCloseFn] = nil
+		self._searchCloseFn = nil
+	end
+end
+
+--- Command-palette style search across tabs, groups and elements.
+function Window.openSearch(self: WindowHandle)
+	if self.destroyed or self._searchOpen then
+		return
+	end
+	local overlay = self.overlay
+	if not overlay then
+		return
+	end
+	self._searchOpen = true
+
+	local ctx = self.ctx
+	local gui = Instance.new("Frame")
+	gui.Name = "azprism-search"
+	gui.BackgroundColor3 = Color3.fromRGB(10, 11, 13)
+	gui.BackgroundTransparency = 0.5
+	gui.BorderSizePixel = 0
+	gui.Size = UDim2.fromScale(1, 1)
+	gui.ZIndex = 76
+
+	local panel = Instance.new("Frame")
+	panel.Name = "panel"
+	panel.AnchorPoint = Vector2.new(0.5, 0)
+	panel.Position = UDim2.fromScale(0.5, 0.12)
+	panel.BackgroundColor3 = Color3.fromRGB(23, 26, 31)
+	panel.BorderSizePixel = 0
+	panel.Size = UDim2.fromOffset(480, 60)
+	panel.ZIndex = 77
+	Style.register(ctx, panel, { BackgroundColor3 = "bg.surface" })
+	local pCorner = Instance.new("UICorner")
+	pCorner.CornerRadius = UDim.new(0, 10)
+	pCorner.Parent = panel
+	local pStroke = Instance.new("UIStroke")
+	pStroke.Thickness = 1
+	pStroke.Color = Color3.fromRGB(54, 60, 70)
+	Style.register(ctx, pStroke, { Color = "outline.strong" })
+	pStroke.Parent = panel
+
+	local box = Instance.new("TextBox")
+	box.Name = "query"
+	box.BackgroundColor3 = Color3.fromRGB(21, 24, 29)
+	box.BorderSizePixel = 0
+	box.Text = ""
+	box.PlaceholderText = "Suchen… (Tabs, Gruppen, Elemente)"
+	box.Font = Enum.Font.GothamMedium
+	box.TextSize = 14
+	box.TextColor3 = Color3.fromRGB(233, 236, 241)
+	box.PlaceholderColor3 = Color3.fromRGB(118, 126, 138)
+	box.ClearTextOnFocus = false
+	box.TextXAlignment = Enum.TextXAlignment.Left
+	box.Size = UDim2.new(1, -24, 0, 34)
+	box.Position = UDim2.fromOffset(12, 12)
+	box.ZIndex = 78
+	Style.register(ctx, box, {
+		BackgroundColor3 = "bg.input",
+		TextColor3 = "text.primary",
+		PlaceholderColor3 = "text.muted",
+	})
+	local bCorner = Instance.new("UICorner")
+	bCorner.CornerRadius = UDim.new(0, 6)
+	bCorner.Parent = box
+	box.Parent = panel
+
+	local results = Instance.new("Frame")
+	results.Name = "results"
+	results.BackgroundTransparency = 1
+	results.Position = UDim2.fromOffset(6, 52)
+	results.Size = UDim2.new(1, -12, 0, 0)
+	results.ZIndex = 78
+	results.ClipsDescendants = true
+	results.Parent = panel
+
+	local entries: { any } = {}
+	local selected = 1
+	local ROW_H = 30
+
+	local function activate(entry: any)
+		self:closeSearch()
+		if not entry then
+			return
+		end
+		if entry.tab and not entry.tab.destroyed then
+			self:selectTab(entry.tab, true)
+		end
+		if entry.group and entry.group.setCollapsed then
+			entry.group:setCollapsed(false)
+		end
+		if entry.element and entry.element.setDisabled then
+			-- flash focus: briefly mark row background
+			local row = entry.element.row
+			if row then
+				row.BackgroundColor3 = Color3.fromRGB(124, 147, 255)
+				row.BackgroundTransparency = 0.75
+				task.delay(0.6, function()
+					if row.Parent then
+						row.BackgroundTransparency = 1
+					end
+				end)
+			end
+		end
+	end
+
+	local function render()
+		for _, child in ipairs(results:GetChildren()) do
+			if child.Name == "result" then
+				child:Destroy()
+			end
+		end
+		local q = box.Text:lower():gsub("^%s+", ""):gsub("%s+$", "")
+		entries = {}
+		local all = collectSearchEntries(self)
+		if q == "" then
+			for _, e in ipairs(all) do
+				if e.kind == "tab" then
+					table.insert(entries, e)
+				end
+				if #entries >= 10 then
+					break
+				end
+			end
+		else
+			for _, e in ipairs(all) do
+				if e.title:lower():find(q, 1, true) then
+					table.insert(entries, e)
+				end
+				if #entries >= 10 then
+					break
+				end
+			end
+		end
+		if selected > #entries then
+			selected = math.max(1, #entries)
+		end
+		local kindLabel = { tab = "Tab", group = "Gruppe", element = "Element" }
+		for i, e in ipairs(entries) do
+			local r = Instance.new("TextButton")
+			r.Name = "result"
+			r.AutoButtonColor = false
+			r.BackgroundColor3 = if i == selected then Color3.fromRGB(32, 36, 43) else Color3.new(0, 0, 0)
+			r.BackgroundTransparency = if i == selected then 0 else 1
+			r.BorderSizePixel = 0
+			r.Text = ""
+			r.Selectable = true
+			r.Size = UDim2.new(1, -4, 0, ROW_H)
+			r.Position = UDim2.fromOffset(2, (i - 1) * (ROW_H + 2))
+			r.ZIndex = 79
+			local rc = Instance.new("UICorner")
+			rc.CornerRadius = UDim.new(0, 6)
+			rc.Parent = r
+
+			local kindTag = Instance.new("TextLabel")
+			kindTag.BackgroundTransparency = 1
+			kindTag.BorderSizePixel = 0
+			kindTag.Font = Enum.Font.GothamMedium
+			kindTag.TextSize = 11
+			kindTag.TextColor3 = Color3.fromRGB(124, 147, 255)
+			kindTag.TextXAlignment = Enum.TextXAlignment.Left
+			kindTag.Text = kindLabel[e.kind] or ""
+			kindTag.Position = UDim2.fromOffset(10, 0)
+			kindTag.Size = UDim2.fromOffset(64, ROW_H)
+			kindTag.ZIndex = 80
+			kindTag.Parent = r
+
+			local lbl = Instance.new("TextLabel")
+			lbl.BackgroundTransparency = 1
+			lbl.BorderSizePixel = 0
+			lbl.Font = Enum.Font.GothamMedium
+			lbl.TextSize = 13
+			lbl.TextColor3 = Color3.fromRGB(233, 236, 241)
+			lbl.TextXAlignment = Enum.TextXAlignment.Left
+			lbl.Text = e.title
+			lbl.Position = UDim2.fromOffset(78, 0)
+			lbl.Size = UDim2.new(1, -86, 1, 0)
+			lbl.ZIndex = 80
+			lbl.Parent = r
+
+			r.MouseButton1Click:Connect(function()
+				activate(e)
+			end)
+			r.MouseEnter:Connect(function()
+				selected = i
+				render()
+			end)
+			r.Parent = results
+		end
+		local h = if #entries == 0 then 30 else #entries * (ROW_H + 2) + 4
+		results.Size = UDim2.new(1, -12, 0, h)
+		panel.Size = UDim2.fromOffset(480, 58 + h + 10)
+	end
+
+	box:GetPropertyChangedSignal("Text"):Connect(function()
+		selected = 1
+		render()
+	end)
+
+	-- keyboard navigation
+	local function move(delta: number)
+		if #entries == 0 then
+			return
+		end
+		selected = math.clamp(selected + delta, 1, #entries)
+		render()
+	end
+
+	local keyConn
+	keyConn = UserInputService.InputBegan:Connect(function(input, processed)
+		if not self._searchOpen then
+			return
+		end
+		if input.UserInputType ~= Enum.UserInputType.Keyboard then
+			return
+		end
+		local code = input.KeyCode
+		if code == Enum.KeyCode.Escape then
+			if not processed then
+				self:closeSearch()
+			end
+		elseif code == Enum.KeyCode.Down then
+			move(1)
+		elseif code == Enum.KeyCode.Up then
+			move(-1)
+		elseif code == Enum.KeyCode.Return or code == Enum.KeyCode.KeypadEnter then
+			activate(entries[selected])
+		end
+	end)
+
+	local outsideConn
+	outsideConn = UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or not self._searchOpen then
+			return
+		end
+		local t = input.UserInputType
+		if t ~= Enum.UserInputType.MouseButton1 and t ~= Enum.UserInputType.Touch then
+			return
+		end
+		local target = input.Target
+		local inside = false
+		if typeof(target) == "Instance" then
+			inside = target:IsDescendantOf(gui)
+		end
+		if not inside then
+			self:closeSearch()
+		end
+	end)
+
+	panel.Parent = gui
+	gui.Parent = overlay
+	self._search = { gui = gui, outsideConn = outsideConn, keyConn = keyConn }
+
+	render()
+	box:CaptureFocus()
+
+	local set = (self.ctx :: any)._openPopups
+	if set then
+		-- closure so Window._closePopups (pcall without self) can invoke it
+		local closeFn = function()
+			self:closeSearch()
+		end
+		self._searchCloseFn = closeFn
+		set[closeFn] = true
 	end
 end
 
