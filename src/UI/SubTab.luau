@@ -46,10 +46,14 @@ function SubTab.new(ctx: Style.Ctx, tab: any, info: any): SubTabHandle
 	-- Ensure the tab has a subtab strip ---------------------------------------
 	local strip = tab._subtabStrip
 	if not strip then
-		strip = Instance.new("Frame")
+		strip = Instance.new("ScrollingFrame")
 		strip.Name = "subtab-strip"
 		strip.BackgroundTransparency = 1
 		strip.BorderSizePixel = 0
+		strip.CanvasSize = UDim2.new(0, 0, 0, 0)
+		strip.AutomaticCanvasSize = Enum.AutomaticSize.X
+		strip.ScrollBarThickness = 3
+		strip.ScrollingDirection = Enum.ScrollingDirection.X
 		strip.Position = UDim2.fromOffset(0, 0)
 		strip.Size = UDim2.new(1, 0, 0, 34)
 		strip.Parent = tab.container
@@ -73,7 +77,7 @@ function SubTab.new(ctx: Style.Ctx, tab: any, info: any): SubTabHandle
 	btn.BorderSizePixel = 0
 	btn.Text = ""
 	btn.Selectable = true
-	btn.Size = UDim2.fromOffset(0, 26)
+	btn.Size = UDim2.fromOffset(0, 34)
 	btn.AutomaticSize = Enum.AutomaticSize.X
 	btn.LayoutOrder = info.order or (#tab.subtabs + 1)
 	Style.register(ctx, btn, { BackgroundColor3 = "bg.elevated" })
@@ -197,10 +201,12 @@ function SubTab.setIcon(self: SubTabHandle, icon: string?)
 end
 
 function SubTab.addGroup(self: SubTabHandle, info: any): any
-	local column = if info.side == "right" then self.rightColumn else self.leftColumn
+	local column = if self._twoColumns and info.side == "right" then self.rightColumn else self.leftColumn
 	local group = Group.new(self.ctx, column, info)
 	group._tab = self.tab
 	group._subtab = self
+	group._requestedSide = info.side
+	group.frame.LayoutOrder = info.order or (#self.groups + 1)
 	table.insert(self.groups, group)
 	return group
 end
@@ -241,14 +247,13 @@ function SubTab.hide(self: SubTabHandle, instant: boolean?)
 end
 
 function SubTab.setLayoutMode(self: SubTabHandle, twoColumns: boolean)
-	if twoColumns then
-		self.columnsLayout.FillDirection = Enum.FillDirection.Horizontal
-		self.leftColumn.Size = UDim2.new(0.5, -7, 1, 0)
-		self.rightColumn.Size = UDim2.new(0.5, -7, 1, 0)
-	else
-		self.columnsLayout.FillDirection = Enum.FillDirection.Vertical
-		self.leftColumn.Size = UDim2.new(1, 0, 0.5, -7)
-		self.rightColumn.Size = UDim2.new(1, 0, 0.5, -7)
+	self._twoColumns = twoColumns
+	self.columnsLayout.FillDirection = Enum.FillDirection.Horizontal
+	self.leftColumn.Size = if twoColumns then UDim2.new(0.5, -7, 1, 0) else UDim2.fromScale(1, 1)
+	self.rightColumn.Size = UDim2.new(0.5, -7, 1, 0)
+	self.rightColumn.Visible = twoColumns
+	for _, group in ipairs(self.groups) do
+		group.frame.Parent = if twoColumns and group._requestedSide == "right" then self.rightColumn else self.leftColumn
 	end
 end
 

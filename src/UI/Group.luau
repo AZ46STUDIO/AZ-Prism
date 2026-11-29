@@ -59,8 +59,8 @@ function Group.new(ctx: Style.Ctx, column: Frame, info: GroupInfo): GroupHandle
 	holder.Name = "group:" .. info.id
 	holder.BackgroundTransparency = 1
 	holder.BorderSizePixel = 0
-	holder.Size = UDim2.new(1, 0, 0, 0) -- grows via automatic below
-	holder.AutomaticSize = Enum.AutomaticSize.Y
+	holder.Size = UDim2.new(1, 0, 0, 42)
+	holder.AutomaticSize = Enum.AutomaticSize.None
 	holder.LayoutOrder = info.order or 0
 	holder.Parent = column
 	self.frame = holder
@@ -94,7 +94,7 @@ function Group.new(ctx: Style.Ctx, column: Frame, info: GroupInfo): GroupHandle
 	header.AutoButtonColor = false
 	header.BackgroundTransparency = 1
 	header.BorderSizePixel = 0
-	header.Size = UDim2.new(1, 0, 0, 36)
+	header.Size = UDim2.new(1, 0, 0, 42)
 	header.Text = ""
 	header.ZIndex = 2
 	header.Selectable = true
@@ -129,7 +129,7 @@ function Group.new(ctx: Style.Ctx, column: Frame, info: GroupInfo): GroupHandle
 	content.BackgroundTransparency = 1
 	content.BorderSizePixel = 0
 	content.ClipsDescendants = true
-	content.Position = UDim2.fromOffset(0, 36)
+	content.Position = UDim2.fromOffset(0, 42)
 	content.Size = UDim2.new(1, 0, 0, 0)
 	content.ZIndex = 1
 	content.Parent = holder
@@ -149,6 +149,11 @@ function Group.new(ctx: Style.Ctx, column: Frame, info: GroupInfo): GroupHandle
 	layout.Parent = content
 	self.layout = layout
 	self._contentLayout = layout
+	-- Roblox recalculates list sizes after layout, not synchronously when a
+	-- row is parented. Keep both the clipping region and card in sync.
+	self._contentSizeConn = layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		if not self._destroyed then self:_applyCollapsed(true) end
+	end)
 
 	-- Description (optional, appears above rows when set)
 	if info.description then
@@ -191,12 +196,14 @@ function Group._applyCollapsed(self: GroupHandle, instant: boolean?)
 	local target = if self.collapsed then 0 else self:_measureHeight()
 	if instant then
 		self.content.Size = UDim2.new(1, 0, 0, target)
+		self.frame.Size = UDim2.new(1, 0, 0, 42 + target)
 		self.chevron.Rotation = if self.collapsed then 0 else 180
 		self.header.LayoutOrder = 0
 		return
 	end
 	local Animation = require(script.Parent.Parent.Core.Animation)
 	Animation.to(self.content, { Size = UDim2.new(1, 0, 0, target) }, { duration = 0.18 })
+	Animation.to(self.frame, { Size = UDim2.new(1, 0, 0, 42 + target) }, { duration = 0.18 })
 	Animation.to(self.chevron, { Rotation = if self.collapsed then 0 else 180 }, { duration = 0.18, style = Enum.EasingStyle.Quad })
 end
 
@@ -246,7 +253,7 @@ function Group.setDescription(self: GroupHandle, text: string?)
 		-- re-measure after text change
 		task.defer(function()
 			if not self._destroyed then
-				self.content.Size = UDim2.new(1, 0, 0, self:_measureHeight())
+				self:_applyCollapsed(true)
 			end
 		end)
 	end
@@ -302,7 +309,7 @@ function Group._registerElement(self: GroupHandle, handle: any)
 	if not self.collapsed then
 		task.defer(function()
 			if not self._destroyed then
-				self.content.Size = UDim2.new(1, 0, 0, self:_measureHeight())
+				self:_applyCollapsed(true)
 			end
 		end)
 	end
@@ -322,6 +329,10 @@ function Group.destroy(self: GroupHandle)
 		return
 	end
 	self._destroyed = true
+	if self._contentSizeConn then
+		self._contentSizeConn:Disconnect()
+		self._contentSizeConn = nil
+	end
 	for _, el in ipairs(self.elements) do
 		if el.destroy then
 			pcall(function()
