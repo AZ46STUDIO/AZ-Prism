@@ -2894,7 +2894,7 @@ function Logo.create(opts: LogoOptions?): LogoHandle
 		label.BackgroundTransparency = 1
 		label.Size = UDim2.new(1, -size - 6, 1, 0)
 		label.Position = UDim2.fromOffset(size + 6, 0)
-		label.Font = Enum.Font.GothamSemibold
+		label.Font = Enum.Font.GothamMedium
 		label.Text = "AZ-PRISM"
 		label.TextSize = math.floor(size * 0.72)
 		label.TextColor3 = textColor
@@ -5757,7 +5757,7 @@ function Dialog.open(cfg: any): any?
 	title.Name = "title"
 	title.BackgroundTransparency = 1
 	title.BorderSizePixel = 0
-	title.Font = Enum.Font.GothamSemibold
+	title.Font = Enum.Font.GothamMedium
 	title.TextSize = 16
 	title.TextColor3 = if critical then Color3.fromRGB(229, 100, 92) else Color3.fromRGB(233, 236, 241)
 	title.TextXAlignment = Enum.TextXAlignment.Left
@@ -8791,9 +8791,7 @@ function KeybindBox.create(ctx: any, group: any, cfg: any): any
 					showWarning("Belegt: " .. conflictErr)
 				end
 			elseif input.UserInputType == Enum.UserInputType.MouseButton2
-				or input.UserInputType == Enum.UserInputType.MouseButton3
-				or input.UserInputType == Enum.UserInputType.MouseButton4
-				or input.UserInputType == Enum.UserInputType.MouseButton5 then
+				or input.UserInputType == Enum.UserInputType.MouseButton3 then
 				local newSpec = Keybind.specFromInput(input.UserInputType.Name, {})
 				if newSpec then
 					local ok, conflictErr = applySpec(newSpec)
@@ -9560,7 +9558,7 @@ function Segmented.create(ctx: any, group: any, cfg: any): any
 				btn.BackgroundColor3 = if selected then Color3.fromRGB(124, 147, 255) else Color3.new(0, 0, 0)
 				btn.BackgroundTransparency = if selected then 0 else 1
 				lbl.TextColor3 = if selected then Color3.fromRGB(14, 17, 22) else Color3.fromRGB(166, 173, 184)
-				lbl.Font = if selected then Enum.Font.GothamSemibold else Enum.Font.GothamMedium
+				lbl.Font = if selected then Enum.Font.GothamMedium else Enum.Font.GothamMedium
 			end
 		end
 	end
@@ -12021,7 +12019,7 @@ local function tokenColor(theme: Theme.ThemeInstance, path: string): Color3?
 end
 
 local FONT_MAP: { [string]: Enum.Font } = {
-	GothamSemibold = Enum.Font.GothamSemibold,
+	GothamSemibold = Enum.Font.GothamMedium,
 	GothamMedium = Enum.Font.GothamMedium,
 	Gotham = Enum.Font.Gotham,
 	SourceSans = Enum.Font.SourceSans,

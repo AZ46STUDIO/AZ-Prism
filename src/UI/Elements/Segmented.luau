@@ -58,7 +58,7 @@ function Segmented.create(ctx: any, group: any, cfg: any): any
 				btn.BackgroundColor3 = if selected then Color3.fromRGB(124, 147, 255) else Color3.new(0, 0, 0)
 				btn.BackgroundTransparency = if selected then 0 else 1
 				lbl.TextColor3 = if selected then Color3.fromRGB(14, 17, 22) else Color3.fromRGB(166, 173, 184)
-				lbl.Font = if selected then Enum.Font.GothamSemibold else Enum.Font.GothamMedium
+				lbl.Font = if selected then Enum.Font.GothamMedium else Enum.Font.GothamMedium
 			end
 		end
 	end

@@ -114,7 +114,7 @@ function Dialog.open(cfg: any): any?
 	title.Name = "title"
 	title.BackgroundTransparency = 1
 	title.BorderSizePixel = 0
-	title.Font = Enum.Font.GothamSemibold
+	title.Font = Enum.Font.GothamMedium
 	title.TextSize = 16
 	title.TextColor3 = if critical then Color3.fromRGB(229, 100, 92) else Color3.fromRGB(233, 236, 241)
 	title.TextXAlignment = Enum.TextXAlignment.Left

@@ -19,3 +19,11 @@ test("Window and popups use game services without global aliases", function()
 	UserInputService, GuiService = oldInput, oldGui
 	assert_true(ok, tostring(err))
 end)
+
+test("Roblox enum stubs reject invalid Font and UserInputType members", function()
+	local fontOk = pcall(function() return Enum.Font.GothamSemibold end)
+	local mouseOk = pcall(function() return Enum.UserInputType.MouseButton4 end)
+	assert_false(fontOk)
+	assert_false(mouseOk)
+	assert_not_nil(Enum.Font.GothamMedium)
+end)

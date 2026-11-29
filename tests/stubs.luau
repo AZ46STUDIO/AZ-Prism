@@ -84,7 +84,18 @@ end
 
 --// Enum ---------------------------------------------------------------------
 
+-- Reject nonexistent Roblox enum items for the types that previously masked
+-- real startup errors. Other enum types remain permissive in these stubs.
+local strictEnumNames = {
+	Font = { "Legacy", "Arial", "ArialBold", "SourceSans", "SourceSansBold", "SourceSansLight", "SourceSansItalic", "Bodoni", "Garamond", "Cartoon", "Code", "Highway", "SciFi", "Arcade", "Fantasy", "Antique", "SourceSansSemibold", "Gotham", "GothamMedium", "GothamBold", "GothamBlack", "AmaticSC", "Bangers", "Creepster", "DenkOne", "Fondamento", "FredokaOne", "GrenzeGotisch", "IndieFlower", "JosefinSans", "Jura", "Kalam", "LuckiestGuy", "Merriweather", "Michroma", "Nunito", "Oswald", "PatrickHand", "PermanentMarker", "Roboto", "RobotoCondensed", "RobotoMono", "Sarpanch", "SpecialElite", "TitilliumWeb", "Ubuntu", "BuilderSans", "BuilderSansMedium", "BuilderSansBold", "BuilderSansExtraBold", "Arimo", "ArimoBold", "Unknown" },
+	UserInputType = { "MouseButton1", "MouseButton2", "MouseButton3", "MouseWheel", "MouseMovement", "Touch", "Keyboard", "Focus", "Accelerometer", "Gyro", "Gamepad1", "Gamepad2", "Gamepad3", "Gamepad4", "Gamepad5", "Gamepad6", "Gamepad7", "Gamepad8", "TextInput", "InputMethod", "None" },
+}
 local function makeEnumType(name: string)
+	local allowed = nil
+	if strictEnumNames[name] then
+		allowed = {}
+		for _, item in ipairs(strictEnumNames[name]) do allowed[item] = true end
+	end
 	local items = {}
 	local enum = {}
 	enum.__enumName = name
@@ -102,6 +113,9 @@ local function makeEnumType(name: string)
 	end
 	setmetatable(enum, {
 		__index = function(_, key: string)
+			if allowed and not allowed[key] then
+				error(key .. " is not a valid member of Enum." .. name, 2)
+			end
 			if items[key] == nil then
 				items[key] = { EnumType = name, Name = key }
 			end
@@ -486,6 +500,10 @@ instanceMeta = {
 		return nil
 	end,
 	__newindex = function(self, key, value)
+		local allowed = __ROBLOX_WRITABLE_PROPERTIES and __ROBLOX_WRITABLE_PROPERTIES[rawget(self, "__class")]
+		if allowed and not allowed[key] then
+			error(tostring(key) .. " is not a writable property of " .. rawget(self, "__class"), 2)
+		end
 		local props = rawget(self, "__props")
 		if key == "Parent" then
 			local old = props.Parent

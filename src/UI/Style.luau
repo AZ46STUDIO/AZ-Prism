@@ -39,7 +39,7 @@ local function tokenColor(theme: Theme.ThemeInstance, path: string): Color3?
 end
 
 local FONT_MAP: { [string]: Enum.Font } = {
-	GothamSemibold = Enum.Font.GothamSemibold,
+	GothamSemibold = Enum.Font.GothamMedium,
 	GothamMedium = Enum.Font.GothamMedium,
 	Gotham = Enum.Font.Gotham,
 	SourceSans = Enum.Font.SourceSans,
