@@ -16,8 +16,8 @@ Status legend matches `ROADMAP.md`: ✅ tested · 🟡 partial/untested · 📋 
 | Tabs + sub-tabs (tab-in-area) | ✅ (tabs, tabbox pop-out) | Tabs + SubTabs with icons | 🟡 |
 | Groups (accordion, collapse/expand) | ✅ | Implemented with height measurement + tween | 🟡 |
 | Elements: Label, Button, Toggle, Slider, Input, Divider | ✅ | Implemented (all six) | 🟡 |
-| Dropdown / Select | ✅ (Multi, DragSelect, Searchable, SpecialType Player/Team…) | — | 📋 (Phase 3) |
-| Color picker | ✅ (HSV + transparency, Resizable dialog; **no hex/RGB input**) | Planned self-developed picker **with HEX/RGB input, alpha, validation** — an intended advantage | 📋 (Phase 3/4) |
+| Dropdown / Select | ✅ (Multi, DragSelect, Searchable, SpecialType Player/Team…) | Single/Multi/Search/Categories, overlay popup, outside-Escape close | ✅ (automated, 9 tests) |
+| Color picker | ✅ (HSV + transparency, Resizable dialog; **no hex/RGB input**) | **Self-developed:** SV area, hue/alpha bars, HEX + RGB fields with validation, sync rules, drag + keyboard/DPad, reset | 🟡 (17 automated tests; presets/favorites/previous-color pending; no Roblox run) |
 | Keybind input + KeyTab/AddKeyBox | ✅ | Core parser/registry/matcher ✅ tested; UI capture box | 🟡 → 📋 |
 | Notifications / Notify | ✅ | Toasts with type icons, hover-pause, sticky mode | 🟡 |
 | Dialogs / Context menu | ✅ | — | 📋 (Phase 3) |
@@ -41,7 +41,7 @@ Status legend matches `ROADMAP.md`: ✅ tested · 🟡 partial/untested · 📋 
 | Feature | Obsidian | AZ-Prism | Status |
 |---|---|---|---|
 | Keyboard navigation + focus ring | partial | `Input` module: device detection, focus-ring helper, selectable objects | 🟡 |
-| Gamepad (A/B, focus restore) | partial | Planned per-element `Selectable` + focus restore | 📋 (Phase 3 onward) |
+| Gamepad (A/B, focus restore) | partial | Per-element `Selectable` (Slider/Dropdown/ColorPicker arrows + DPad), focus-ring helper; full A/B focus-restore flow pending | 🟡 |
 | Touch / small screens | ✅ (DPI scale) | Safe-area ScreenGui, responsive two-column ⇄ stacked layout | 🟡 |
 | Animation quality levels | — | full / reduced / off + reduced-motion + speed 0.5–2 | ✅ (automated) |
 | Icons | PNG assets | Code-drawn chrome icons + glyph fallback (asset-free day one); PNG atlas hook for Phase 5 | 🟡 (code icons render-tested; **200+ icons = Phase 5 goal, not current count**) |

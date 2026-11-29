@@ -322,6 +322,10 @@ function Group.addDivider(self: GroupHandle, cfg: any): any
 	return Elements.Divider.create(self.ctx, self, cfg)
 end
 
+function Group.addColorPicker(self: GroupHandle, cfg: any): any
+	return Elements.ColorPicker.create(self.ctx, self, cfg)
+end
+
 function Group.addDropdown(self: GroupHandle, cfg: any): any
 	return Elements.Dropdown.create(self.ctx, self, cfg)
 end

@@ -241,18 +241,22 @@ function Color3:ToHSV()
 	return h, s, v
 end
 
-setmetatable(Color3, {
-	__call = function(_, r, g, b)
-		return Color3.new(r, g, b)
-	end,
-	__eq = function(a, b)
-		return a.R == b.R and a.G == b.G and a.B == b.B
-	end,
-})
+-- NOTE: instances use `setmetatable({}, Color3)`, so Color3 is their
+-- metatable — __eq/__tostring must be RAW FIELDS on Color3 (placing them in
+-- Color3's own metatable would only affect the Color3 table itself).
+Color3.__eq = function(a, b)
+	return a.R == b.R and a.G == b.G and a.B == b.B
+end
 
 function Color3.__tostring(c)
 	return string.format("%d, %d, %d", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
 end
+
+setmetatable(Color3, {
+	__call = function(_, r, g, b)
+		return Color3.new(r, g, b)
+	end,
+})
 
 --// ColorSequence / NumberSequence -------------------------------------------
 
@@ -267,6 +271,20 @@ end
 
 ColorSequenceKeypoint = {}
 function ColorSequenceKeypoint.new(time: number, value: any)
+	return { Time = time, Value = value }
+end
+
+TransparencySequence = {}
+function TransparencySequence.new(a: any, b: any?)
+	return setmetatable({ First = a, Second = b }, {
+		__tostring = function()
+			return "TransparencySequence"
+		end,
+	})
+end
+
+NumberSequenceKeypoint = {}
+function NumberSequenceKeypoint.new(time: number, value: number)
 	return { Time = time, Value = value }
 end
 
@@ -585,6 +603,10 @@ function instanceMeta.methods.GetDescendants(self)
 	end
 	walk(self)
 	return out
+end
+
+function instanceMeta.methods.IsFocused(_self)
+	return false -- real TextBox:IsFocused(); tests never focus fields
 end
 
 function instanceMeta.methods.IsDescendantOf(self, ancestor)

@@ -15,6 +15,7 @@ return {
 	description = "Ruhiger dunkler Standardstil mit gedämpftem Periwinkle-Akzent.",
 	tokens = {
 		bg = {
+			window = rgb(17, 19, 23), -- #111317
 			base = rgb(19, 21, 25), -- #131519
 			surface = rgb(25, 28, 33), -- #191C21
 			elevated = rgb(32, 36, 43), -- #20242B
@@ -29,6 +30,7 @@ return {
 			secondary = rgb(166, 173, 184), -- #A6ADB8
 			muted = rgb(118, 126, 138), -- #767E8A
 			onAccent = rgb(14, 17, 22), -- #0E1116
+			subtle = rgb(76, 82, 92), -- #4C525C
 		},
 		accent = {
 			default = rgb(124, 147, 255), -- #7C93FF
@@ -51,6 +53,18 @@ return {
 			control = 6,
 			menu = 8,
 			pill = 999,
+		},
+		font = {
+			heading = "GothamSemibold",
+			body = "GothamMedium",
+			label = "GothamMedium",
+			mono = "Code",
+		},
+		size = {
+			textTitle = 16,
+			textLabel = 14,
+			textDescription = 13,
+			textSmall = 12,
 		},
 		spacing = {
 			base = 4,

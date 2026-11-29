@@ -14,6 +14,7 @@ return {
 	description = "Schlichtes helles Theme mit ruhigen Grautönen.",
 	tokens = {
 		bg = {
+			window = rgb(250, 251, 253), -- #FAFBFD
 			base = rgb(245, 246, 248), -- #F5F6F8
 			surface = rgb(255, 255, 255),
 			elevated = rgb(255, 255, 255),
@@ -28,6 +29,7 @@ return {
 			secondary = rgb(88, 96, 108), -- #58606C
 			muted = rgb(134, 142, 154), -- #868E9A
 			onAccent = rgb(255, 255, 255),
+			subtle = rgb(180, 186, 196), -- #B4BAC4
 		},
 		accent = {
 			default = rgb(74, 103, 214), -- #4A67D6 (darker for contrast on light)
@@ -50,6 +52,18 @@ return {
 			control = 6,
 			menu = 8,
 			pill = 999,
+		},
+		font = {
+			heading = "GothamSemibold",
+			body = "GothamMedium",
+			label = "GothamMedium",
+			mono = "Code",
+		},
+		size = {
+			textTitle = 16,
+			textLabel = 14,
+			textDescription = 13,
+			textSmall = 12,
 		},
 		spacing = {
 			base = 4,

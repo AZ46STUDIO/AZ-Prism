@@ -45,7 +45,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 | 2.12 | Dokumentation Hide/Minimize/Close/Unload-Unterschiede | ✅ | Lebenszyklus-Tabelle in `docs/ARCHITECTURE.md`, Verhalten in `README.md` („Lifecycle") |
 | 2.13 | Minimale Elemente für ein nutzbares Grundgerüst (Label, Button, Toggle, Slider, Input, Divider, Tooltip) | 🟡 | Sechs Elemente implementiert + Smoke-Test (Set/Get/Disable/Destroy); Tooltip fehlt noch |
 | 2.14 | Beispielscript (`examples/Example.luau`) | 🟡 | geschrieben, noch nicht in Roblox ausgeführt |
-| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **78 Tests grün** (Core + UI-Smoke); **kein** Roblox-Laufzeittest |
+| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **106 Tests grün** (Core + UI + Dropdown + ColorPicker); **kein** Roblox-Laufzeittest |
 
 ## Phase 3 — UI-Elemente
 
@@ -58,7 +58,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 | 3.5 | Dropdown Einzelauswahl + Suche | 📋 | |
 | 3.6 | Dropdown Multi-Select: Alle auswählen / Auswahl löschen / Anzahl | 📋 | |
 | 3.7 | Dropdown mit Kategorien, Icons, Beschreibungen, dynamischen Werten | 📋 | |
-| 3.8 | **Eigenständiger Color Picker**: SV-Fläche, Hue, Alpha, HEX, RGB, Vorschau, vorherige Farbe, Presets/Favoriten, sichere Eingabeprüfung, Sync, Tastatur/Touch | 📋 | Kern-Priorität; Tests für Konversionslogik geplant |
+| 3.8 | **Eigenständiger Color Picker**: SV-Fläche, Hue, Alpha, HEX, RGB, Vorschau, vorherige Farbe, Presets/Favoriten, sichere Eingabeprüfung, Sync, Tastatur/Touch | 🟡 | ✅ SV/Hue/Alpha, HEX+RGB-Felder mit Validierung, Sync, Drag + Tastatur/DPad, Reset, Tests (17); 📋 Presets/Favoriten, „vorherige Farbe" |
 | 3.9 | Keybind-Auswahl inkl. Kombinationen, Doppelbelegung-/Frei-Warnung | 📋 | |
 | 3.10 | Tooltips | 📋 | |
 | 3.11 | Fortschritt, Lade-/Statusanzeigen | 📋 | |
@@ -119,7 +119,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
   JSON, Animation-Policy) **plus** UI-Smoke (Fenster, Tabs, Gruppen, alle sechs
   Elemente, Loading, Notify, Unload) gegen Roblox-API-Stubs.
   Ausführung: `npm test` → `tests/run.mjs` (`@luau-rs/luau`, Luau-WASM).
-  **Stand: 78 Tests, 0 Fehler.**
+  **Stand: 106 Tests, 0 Fehler.**
 - **Nicht automatisierbar hier:** echtes Roblox-GUI (Drag, Rendering, Gamepad-Fokus,
   Audio, Dateisystem der Umgebung). Solche Punkte werden als „manuell in Studio/
   Executor zu prüfen" gekennzeichnet und **nicht** als getestet ausgegeben.

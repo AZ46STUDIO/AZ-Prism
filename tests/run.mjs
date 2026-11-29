@@ -115,6 +115,7 @@ function topoSort(nodes, files) {
       else {
         const p = r.value.startsWith('src/') ? path.join(ROOT, r.value) : null;
         if (p && nodes.has(p + '.luau')) resolved = p + '.luau';
+        else if (p && nodes.has(path.join(p, 'init.luau'))) resolved = path.join(p, 'init.luau');
         else continue; // external/string require ignored (none expected)
       }
       if (resolved !== f) list.push(resolved);
@@ -237,8 +238,12 @@ async function main() {
         path = rawget(target, "__path")
       elseif type(target) == "string" then
         path = target
-        if not path:match("%.luau$") and __cache[path .. ".luau"] ~= nil then
-          path = path .. ".luau"
+        if not path:match("%.luau$") then
+          if __cache[path .. "/init.luau"] ~= nil then
+            path = path .. "/init.luau"
+          elseif __cache[path .. ".luau"] ~= nil then
+            path = path .. ".luau"
+          end
         end
       end
       if path == nil then

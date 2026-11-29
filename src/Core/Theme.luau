@@ -120,11 +120,14 @@ function Theme.new(def: ThemeDef, overrides: { [string]: TokenValue }?): ThemeIn
 		onChanged = Signal.new(),
 	}
 
-	function self.get(path: string): TokenValue?
+	-- Methods take an explicit first parameter so both colon calls
+	-- (theme:get(...)) and internal colon calls work. Dot-calling them
+	-- without self is a bug — Style uses colon exclusively.
+	function self.get(self: any, path: string): TokenValue?
 		return self.tokens[path]
 	end
 
-	function self.getColor(path: string): RGB?
+	function self.getColor(self: any, path: string): RGB?
 		local v = self.tokens[path]
 		if Theme.isColorValue(v) then
 			return v
@@ -132,7 +135,7 @@ function Theme.new(def: ThemeDef, overrides: { [string]: TokenValue }?): ThemeIn
 		return nil
 	end
 
-	function self.set(path: string, value: TokenValue)
+	function self.set(self: any, path: string, value: TokenValue)
 		if self.tokens[path] == value then
 			return
 		end
@@ -140,18 +143,18 @@ function Theme.new(def: ThemeDef, overrides: { [string]: TokenValue }?): ThemeIn
 		self.onChanged:Fire(path, value)
 	end
 
-	function self.setColor(path: string, color: RGB)
-		self.set(path, color)
+	function self.setColor(self: any, path: string, color: RGB)
+		self:set(path, color)
 	end
 
-	function self.applyOverrides(overrides: { [string]: TokenValue })
+	function self.applyOverrides(self: any, overrides: { [string]: TokenValue })
 		for k, v in pairs(overrides) do
-			self.set(k, v)
+			self:set(k, v)
 		end
 	end
 
-	function self.isDark(): boolean
-		local bg = self.getColor("bg.base")
+	function self.isDark(self: any): boolean
+		local bg = self:getColor("bg.base")
 		if not bg then
 			return true
 		end
@@ -160,7 +163,7 @@ function Theme.new(def: ThemeDef, overrides: { [string]: TokenValue }?): ThemeIn
 		return lum < 0.5
 	end
 
-	function self.destroy()
+	function self.destroy(self: any)
 		self.onChanged:Destroy()
 	end
 
@@ -258,7 +261,7 @@ function Theme.set(id: string, ctx: any?): boolean
 	local seen: { [string]: boolean } = {}
 	for k, v in pairs(newFlat) do
 		seen[k] = true
-		inst.set(k, v)
+		inst:set(k, v)
 	end
 	for k in pairs(inst.tokens) do
 		if not seen[k] then

@@ -32,8 +32,8 @@ test("Theme: currentTheme lazily returns Neutral Dark instance", function()
 	local inst = Theme.currentTheme()
 	assert_not_nil(inst)
 	assert_eq(inst.def.id, "neutral-dark")
-	assert_not_nil(inst.get("bg.base"))
-	assert_true(inst.isDark())
+	assert_not_nil(inst:get("bg.base"))
+	assert_true(inst:isDark())
 end)
 
 test("Theme: set switches theme and mutates instance in place", function()
@@ -42,7 +42,7 @@ test("Theme: set switches theme and mutates instance in place", function()
 	assert_true(Theme.set("light"))
 	assert_eq(Theme.currentTheme(), sameRef, "instance must stay stable across set()")
 	assert_eq(inst.def.id, "light")
-	assert_false(inst.isDark(), "light theme should read as light")
+	assert_false(inst:isDark(), "light theme should read as light")
 	-- switch back
 	assert_true(Theme.set("neutral-dark"))
 	assert_eq(inst.def.id, "neutral-dark")
@@ -99,4 +99,45 @@ test("Theme: register/unregister custom theme", function()
 	-- behaviour: unregister only removes it from the registry)
 	assert_nil(Theme.get("test-custom"))
 	Theme.set("neutral-dark")
+end)
+
+test("Theme: colon-style instance calls (Style contract)", function()
+	local inst = Theme.currentTheme()
+	assert_not_nil(inst:get("bg.base"))
+	assert_eq(type(inst:isDark()), "boolean")
+	local fired = 0
+	local conn = inst.onChanged:Connect(function()
+		fired += 1
+	end)
+	inst:set("radius.window", 7)
+	assert_eq(fired, 1, "set must fire onChanged")
+	inst:set("radius.window", 7, "same value must not re-fire")
+	conn:Disconnect()
+	inst:set("radius.window", nil)
+end)
+
+test("Style.applyToken writes themed colors (regression: colon contract)", function()
+	local Style = require("src/UI/Style")
+	local ctx = {
+		theme = Theme.currentTheme(),
+		registry = {},
+		connections = {},
+		instances = {},
+		onDestroy = {},
+		settings = nil,
+	}
+	local f = Instance.new("Frame")
+	Style.register(ctx, f, { BackgroundColor3 = "bg.window" })
+	local rgb = ctx.theme:getColor("bg.window")
+	assert_not_nil(rgb, "theme must expose bg.window")
+	local expected = Color3.fromRGB(math.floor(rgb.r * 255 + 0.5), math.floor(rgb.g * 255 + 0.5), math.floor(rgb.b * 255 + 0.5))
+	assert_true(f.BackgroundColor3 == expected, "registered token must be applied on register")
+	-- theme switch → refreshAll re-applies
+	Theme.set("light")
+	Style.refreshAll(ctx)
+	local rgb2 = ctx.theme:getColor("bg.window")
+	local expected2 = Color3.fromRGB(math.floor(rgb2.r * 255 + 0.5), math.floor(rgb2.g * 255 + 0.5), math.floor(rgb2.b * 255 + 0.5))
+	assert_true(f.BackgroundColor3 == expected2, "refreshAll must re-apply after theme switch")
+	Theme.set("neutral-dark")
+	f:Destroy()
 end)

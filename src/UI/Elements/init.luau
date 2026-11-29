@@ -10,4 +10,5 @@ return {
 	Slider = require(script.Slider),
 	Input = require(script.Input),
 	Dropdown = require(script.Dropdown),
+	ColorPicker = require(script.ColorPicker),
 }
