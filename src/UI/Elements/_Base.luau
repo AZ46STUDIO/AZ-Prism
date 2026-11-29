@@ -146,9 +146,10 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 			return
 		end
 		handle.onChangedSignal:Fire(value)
-		if cfg.Callback then
+		local cb = cfg.Callback or cfg.callback
+		if cb then
 			local Util = require(script.Parent.Parent.Parent.Core.Util)
-			Util.safeCallback(cfg.Callback, nil, value)
+			Util.safeCallback(cb, nil, value)
 		end
 	end
 

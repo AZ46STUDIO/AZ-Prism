@@ -86,7 +86,18 @@ AZPrism.makeContext = makeContext
 
 --// Window / Loading ---------------------------------------------------------
 
+-- After :unload() the library is torn down. The next create* call starts a
+-- fresh, isolated state (new Resources registry) so a reloaded script can
+-- keep using the same module instance.
+local function rearm()
+	if state.unloaded then
+		state.unloaded = false
+		resources = Resources.new("AZPrism")
+	end
+end
+
 function AZPrism.createWindow(opts: any?): any
+	rearm()
 	local ctx = makeContext()
 	local win = Window.new(ctx, opts or {})
 	state.window = win
@@ -95,6 +106,7 @@ function AZPrism.createWindow(opts: any?): any
 end
 
 function AZPrism.createLoading(opts: any?): any
+	rearm()
 	local ctx = makeContext()
 	local loading = Loading.new(ctx, opts)
 	state.loading = loading

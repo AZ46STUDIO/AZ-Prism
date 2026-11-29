@@ -9,4 +9,5 @@ return {
 	Toggle = require(script.Toggle),
 	Slider = require(script.Slider),
 	Input = require(script.Input),
+	Dropdown = require(script.Dropdown),
 }

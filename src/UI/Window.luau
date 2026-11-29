@@ -106,6 +106,21 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 	scaleObj.Parent = root
 	self.scaleObj = scaleObj
 
+	-- Overlay layer for popups (dropdowns, color picker, context menus):
+	-- sibling of the window so `win.ClipsDescendants` never clips them.
+	local overlay = Instance.new("Frame")
+	overlay.Name = "overlay"
+	overlay.BackgroundTransparency = 1
+	overlay.BorderSizePixel = 0
+	overlay.Size = UDim2.fromScale(1, 1)
+	overlay.ZIndex = 40
+	overlay.ClipsDescendants = false
+	overlay.Parent = root
+	self.overlay = overlay
+	ctx.overlay = overlay
+	-- open popup close-functions (elements register here)
+	ctx._openPopups = ctx._openPopups or {}
+
 	-- Window frame (CanvasGroup: enables clean show/hide fades) ---------------
 	local win = Instance.new("CanvasGroup")
 	win.Name = "window"
@@ -667,6 +682,7 @@ function Window.hide(self: WindowHandle, instant: boolean?)
 		return
 	end
 	self.closed = true
+	self:_closePopups()
 	local win = self.frame
 	if instant or not Animation.isMotionEnabled() then
 		win.Visible = false
@@ -692,6 +708,7 @@ function Window.minimize(self: WindowHandle)
 		return
 	end
 	self.minimized = true
+	self:_closePopups()
 	local win = self.frame
 	-- shrink to titlebar only, then hide content
 	self.body.Visible = false
@@ -768,6 +785,17 @@ function Window.setTitle(self: WindowHandle, title: string)
 	self.titleLabel.Text = title
 end
 
+-- Closes every popup currently open in this window's overlay.
+function Window._closePopups(self: WindowHandle)
+	local set = (self.ctx :: any)._openPopups
+	if not set then
+		return
+	end
+	for close in pairs(set) do
+		pcall(close)
+	end
+end
+
 function Window.setStatus(self: WindowHandle, text: string)
 	if self.statusLeft then
 		self.statusLeft.Text = text
@@ -831,6 +859,7 @@ function Window.destroy(self: WindowHandle)
 	end
 	self.destroyed = true
 	self.closed = true
+	self:_closePopups()
 
 	for _, tab in ipairs(self.tabs) do
 		tab:destroy()
