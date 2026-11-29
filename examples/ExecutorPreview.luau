@@ -6,7 +6,7 @@
 
 local stage = "Initialisierung"
 local function runPreview()
-local BUNDLE_URL = "https://raw.githubusercontent.com/AZ46STUDIO/AZ-Prism/38e76d6ecfc2af83fc7893b01f328025067f9f26/dist/AZ-Prism.lua"
+local BUNDLE_URL = "https://raw.githubusercontent.com/AZ46STUDIO/AZ-Prism/bfe350394d49004d1b69eb4c33bd7ac2dd5663e4/dist/AZ-Prism.lua"
 if type(loadstring) ~= "function" then
     error("AZ-Prism Vorschau: loadstring wird in dieser Umgebung nicht unterstützt.")
 end
@@ -57,7 +57,7 @@ AZ.Config.setScope("AZPrismPreview") -- eigene Configs; niemals Zugangsdaten spe
 local home = window:addTab({ id = "preview-home", label = "Start", icon = "nav.home" })
 local intro = home:addGroup({ id = "preview-intro", title = "Willkommen" })
 intro:addLabel({ id = "welcome", text = "Alle Beispiele sind harmlos und ändern keine Spielwerte.", wrap = true })
-intro:addLabel({ id = "tip", text = "Tipp: Ctrl+K öffnet die Suche. Einstellungen enthält Themes und Configs.", wrap = true })
+intro:addLabel({ id = "tip", text = "Links Tabs wählen; Inhalte und Tab-Liste lassen sich wischen. Einstellungen enthält Themes und Configs.", wrap = true })
 intro:addButton({ id = "preview-notify", label = "Benachrichtigung zeigen", icon = "status.info", callback = function()
     notify("AZ-Prism", "Die Vorschau ist aktiv.", "success")
 end })

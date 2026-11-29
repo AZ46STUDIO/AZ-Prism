@@ -13,7 +13,7 @@ lua.execute(fs.readFileSync(path.join(root, 'tests/fixtures/roblox-properties.lu
 lua.execute('UserInputService = nil; GuiService = nil; TweenService = nil');
 const bundleSource = fs.readFileSync(path.join(root, 'dist/AZ-Prism.lua'), 'utf8');
 const digest = createHash('sha256').update(bundleSource).digest('hex');
-if (digest !== 'f1c1ee2a42f0c04dc74cb610652bb8e56b539c174b4b65aecae563db9801c40e') throw new Error('Preview points to a different bundle; update and re-pin preview before testing');
+if (digest !== 'b583be593a14a658ecfdaaa05b879134cdf82f9a7f0dc3c97ce4df4e3f2113d0') throw new Error('Preview points to a different bundle; update and re-pin preview before testing');
 const bundle = lua.execute(bundleSource)[0];
 lua.globals.set('__bundle', bundle);
 lua.execute(`
@@ -28,8 +28,13 @@ try {
   const preview = lua.execute(fs.readFileSync(path.join(root, 'examples/ExecutorPreview.luau'), 'utf8'))[0];
   lua.globals.set('__preview', preview);
   lua.execute(`
-    assert(__httpUrl == "https://raw.githubusercontent.com/AZ46STUDIO/AZ-Prism/38e76d6ecfc2af83fc7893b01f328025067f9f26/dist/AZ-Prism.lua")
+    assert(__httpUrl == "https://raw.githubusercontent.com/AZ46STUDIO/AZ-Prism/bfe350394d49004d1b69eb4c33bd7ac2dd5663e4/dist/AZ-Prism.lua")
     assert(__preview ~= nil and not __preview.destroyed)
+    local home = __preview:getTab("preview-home")
+    assert(home and home.button.Parent == __preview.sidebarList)
+    assert(__preview.sidebarList:IsA("ScrollingFrame"))
+    assert(__preview:getElement("preview-notify").control.Visible)
+    assert(home.leftColumn.Size == UDim2.fromScale(1, 1) and not home.rightColumn.Visible)
     for _, id in ipairs({
         "demo-label", "demo-divider", "demo-loading-button", "demo-toggle", "demo-slider", "demo-text", "demo-mode", "demo-dependent", "demo-keybind",
         "demo-select", "demo-multi", "demo-color", "demo-range", "demo-icon", "demo-image", "demo-progress",
