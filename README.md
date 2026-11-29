@@ -30,6 +30,8 @@ loading:complete()
 window:show()
 ```
 
+For an executor-oriented feature showcase see [`examples/ExecutorPreview.luau`](examples/ExecutorPreview.luau). It uses a commit-pinned bundle, plays no audio automatically and does not modify game state; it has only been tested with mocks.
+
 A Rojo mapping is supplied in `default.project.json`. Create the window from a LocalScript; `examples/Example.luau` uses a relative require that may need adjustment when copied into your experience. A full walkthrough lives in [`examples/Example.luau`](examples/Example.luau).
 
 ### Standalone loader (supported environments only)
@@ -42,7 +44,7 @@ local AZPrism = loadstring(game:HttpGet("https://raw.githubusercontent.com/AZ46S
 
 The more defensive [`loader.luau`](loader.luau) reports download/compile failures. This executes remote code: only use a trusted URL; `main` is mutable, so pin to a reviewed commit or release for reproducibility. Standard Roblox Studio normally does not expose this client-side loading workflow: use the Rojo module setup above instead. HTTP, `loadstring`, executor compatibility and real Roblox behavior have **not** been tested here.
 
-Build locally with `npm run build`; `npm run test:all` checks the committed bundle is up to date, runs the unit suite and tests the bundle/loader against mocks. The generated `dist/AZ-Prism.lua` is committed so the URL does not require a build on the user's device.
+Build locally with `npm run build`; `npm run test:all` checks the committed bundle is up to date, runs the unit suite and tests the bundle/loader and executor preview against mocks. The generated `dist/AZ-Prism.lua` is committed so the URL does not require a build on the user's device.
 
 ## Features
 
@@ -83,7 +85,7 @@ callbacks first, then tears down tracked resources in reverse order.
 
 ```bash
 npm install
-npm run test:all  # 146 unit tests + standalone bundle/loader mock tests
+npm run test:all  # 148 unit tests + bundle/loader and preview mock tests
 npm test -- --filter color
 ```
 
@@ -99,7 +101,7 @@ in Roblox Studio or an executor and are **not** claimed as tested.
 
 ## Status
 
-- **Tested (automated):** 146/146 unit tests pass (`npm test`, 2026-11-29) against Luau-WASM and Roblox stubs, including settings/config, 15 theme palettes, privacy checks and extension logic.
+- **Tested (automated):** 148/148 unit tests pass (`npm test`, 2026-11-29) against Luau-WASM and Roblox stubs, including settings/config, 15 theme palettes, privacy checks and extension logic.
 - **Implemented, not yet Roblox-tested:** rendering, real TweenService, dragging/resizing, gamepad/touch, audio playback and executor filesystem behavior.
 - **Partially implemented:** theme/config settings UI, AZotify player and key adapter. The key UI is **not security**; access must be enforced server-side. The key field is visible and never persisted. No key backend is included.
 - **Still open:** 200+ icons (currently 53), full audio UI and persistence, password masking, controller focus restore, picker presets, Roblox runtime verification, and other roadmap items. See [limitations](docs/LIMITATIONS.md) and [roadmap](docs/ROADMAP.md).
