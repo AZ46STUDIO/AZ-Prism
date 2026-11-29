@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · UI/Elements/ColorPicker
 -- Self-developed color picker: SV area, hue bar, alpha bar, HEX + RGB
 -- inputs with strict validation, preview swatch, reset. Popup lives in the

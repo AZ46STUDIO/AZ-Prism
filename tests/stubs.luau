@@ -716,6 +716,9 @@ end
 --// Services / game ----------------------------------------------------------
 
 local services = {}
+function __setService(name, value)
+	services[name] = value
+end
 
 local function makeService(name: string)
 	if services[name] then
@@ -742,8 +745,11 @@ game = {
 			end
 			return players
 		end
-		if name == "TweenService" or name == "RunService" or name == "UserInputService" or name == "GuiService" then
-			return nil -- deliberately unavailable in tests → instant paths
+		if name == "TweenService" or name == "RunService" then
+			return services[name] -- normally unavailable → instant paths
+		end
+		if name == "UserInputService" or name == "GuiService" then
+			return services[name]
 		end
 		return makeService(name)
 	end,
@@ -829,6 +835,8 @@ GuiService = {
 	end,
 }
 
+services.UserInputService = UserInputService
+services.GuiService = GuiService
 SoundService = makeService("SoundService")
 
 --// Misc ---------------------------------------------------------------------

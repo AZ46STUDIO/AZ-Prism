@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · UI/Tooltip
 -- Hover tooltips with delay, viewport clamping and overlay rendering.
 --

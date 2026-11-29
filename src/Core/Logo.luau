@@ -1,4 +1,5 @@
 --!strict
+local TweenService = game:GetService("TweenService")
 -- AZ-Prism · Logo
 -- The AZ-Prism mark is drawn entirely from GUI primitives (frames, strokes,
 -- gradients) — no image asset is required. Optional subtle beam pulse honours

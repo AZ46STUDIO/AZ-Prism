@@ -1,4 +1,6 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 -- AZ-Prism · UI/Elements/Slider
 -- Stacked layout: label + live value on top, draggable track below.
 -- Mouse/touch drag, click-to-jump, keyboard arrows + D-pad when selected.
@@ -245,7 +247,7 @@ function Slider.create(ctx: any, group: any, cfg: any): any
 					and code ~= Enum.KeyCode.DPadUp and code ~= Enum.KeyCode.DPadDown then
 					return
 				end
-				-- GuiService is a global (Roblox + test stubs); do not shadow it.
+				-- Use the actual GuiService rather than an injected global.
 				local isKeyboard = input.UserInputType == Enum.UserInputType.Keyboard
 				if isKeyboard then
 					local sel = GuiService.SelectedObject

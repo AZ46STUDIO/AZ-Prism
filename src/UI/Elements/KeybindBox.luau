@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · UI/Elements/KeybindBox
 -- Capture box for key combinations (keyboard + mouse side buttons).
 --

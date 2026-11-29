@@ -65,4 +65,4 @@ Status legend matches `ROADMAP.md`: ✅ tested · 🟡 partial/untested · 📋 
 
 ## Extensions and delivery
 
-AZotify supports a basic in-memory player and optional UI with no autoplay; real Roblox audio permissions and asynchronous failures are untested. KeySystem is only a client-side adapter, not a security boundary; no server backend is provided. See [limitations](LIMITATIONS.md). No single-file distribution is built.
+AZotify supports a basic in-memory player and optional UI with no autoplay; real Roblox audio permissions and asynchronous failures are untested. KeySystem is only a client-side adapter, not a security boundary; no server backend is provided. See [limitations](LIMITATIONS.md). A standalone bundle and loader are generated and mock-tested; real executor/Roblox testing and a published release remain outstanding.

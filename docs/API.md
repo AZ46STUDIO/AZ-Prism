@@ -1,6 +1,6 @@
 # AZ-Prism API (v0.1.0-dev)
 
-The source is a Luau module tree: map `src` as a ModuleScript with its children (for example using Rojo), and require it on the **client**. A Rojo mapping is supplied in `default.project.json`. There is no single-file bundle in this repository yet. Code below assumes `local AZ = require(path.to.AZPrism)`.
+The source is a Luau module tree: map `src` as a ModuleScript with its children (for example using Rojo), and require it on the **client**. A Rojo mapping is supplied in `default.project.json`; `dist/AZ-Prism.lua` is a generated standalone bundle for environments with compatible `loadstring` support. See the README for loader caveats. Code below assumes `local AZ = require(path.to.AZPrism)`.
 
 ## Window and lifecycle
 

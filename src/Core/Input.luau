@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · Input
 -- Device detection, last-input tracking and gamepad focus helpers.
 -- All Roblox access is guarded so the module loads in tests (stubs provided).

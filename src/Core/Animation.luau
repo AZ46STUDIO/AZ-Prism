@@ -1,4 +1,5 @@
 --!strict
+local TweenService = game:GetService("TweenService")
 -- AZ-Prism · Animation
 -- Central animation policy: quality tiers, speed, effect strength and
 -- reduced-motion. Every visual tween in the library goes through here so the

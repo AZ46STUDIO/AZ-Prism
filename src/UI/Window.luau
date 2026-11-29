@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · UI/Window
 -- Main window: titlebar (drag/min/max/close), sidebar tabs, content area,
 -- statusbar, edge/corner resize, responsive two-column switching, theme

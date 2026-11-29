@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · UI/Elements/IconPicker
 -- Icon selection with search + live preview (uses Core/Icons registry).
 --

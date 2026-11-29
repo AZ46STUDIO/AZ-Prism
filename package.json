@@ -2,10 +2,13 @@
   "name": "az-prism",
   "version": "0.1.0",
   "private": true,
-  "description": "AZ-Prism Roblox UI library — test tooling",
+  "description": "AZ-Prism Roblox UI library \u2014 test tooling",
   "type": "module",
   "scripts": {
-    "test": "node tests/run.mjs"
+    "test": "node tests/run.mjs",
+    "build": "node scripts/build.mjs",
+    "test:bundle": "node tests/bundle.mjs",
+    "test:all": "node scripts/build.mjs --check && npm test && npm run test:bundle"
   },
   "devDependencies": {
     "@luau-rs/luau": "0.739.0"

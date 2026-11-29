@@ -1,4 +1,5 @@
 --!strict
+local TweenService = game:GetService("TweenService")
 -- AZ-Prism · UI/Style
 -- Themed primitives + property registry.
 --

@@ -1,4 +1,5 @@
 --!strict
+local UserInputService = game:GetService("UserInputService")
 -- AZ-Prism · UI/Elements/Input
 -- Text field: single/multi-line, numeric, password, placeholder, validation.
 
