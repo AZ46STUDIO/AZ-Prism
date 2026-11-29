@@ -45,6 +45,24 @@ local settingsTab = window:addTab({ id = "settings", label = "Einstellungen", ic
 
 local general = mainTab:addGroup({ id = "general", title = "Allgemein", description = "Basis-Funktionen" })
 local actions = mainTab:addGroup({ id = "actions", title = "Aktionen", side = "right" })
+local colors = mainTab:addGroup({ id = "colors", title = "Farben" })
+
+colors:addColorPicker({
+	id = "accentColor",
+	label = "Akzentfarbe",
+	default = "#7C93FF",
+	alpha = 1,
+	callback = function(hex)
+		print("[AZ-Prism] Akzentfarbe:", hex)
+	end,
+})
+
+colors:addColorPicker({
+	id = "overlayColor",
+	label = "Overlay (mit Alpha)",
+	default = "#112233",
+	alpha = 0.6,
+})
 
 -- Elements -----------------------------------------------------------
 
