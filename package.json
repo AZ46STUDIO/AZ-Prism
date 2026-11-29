@@ -8,7 +8,8 @@
     "test": "node tests/run.mjs",
     "build": "node scripts/build.mjs",
     "test:bundle": "node tests/bundle.mjs",
-    "test:all": "node scripts/build.mjs --check && npm test && npm run test:bundle"
+    "test:all": "node scripts/build.mjs --check && npm test && npm run test:bundle && npm run test:preview",
+    "test:preview": "node tests/preview.mjs"
   },
   "devDependencies": {
     "@luau-rs/luau": "0.739.0"

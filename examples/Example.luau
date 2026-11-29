@@ -4,7 +4,7 @@
 --  A complete showcase of the library: loading screen, window, tabs,
 --  groups, every element, themes, notifications, keybinds.
 --
---  Require the repo's src/init when using Rojo; no bundled dist exists yet.
+--  Require the repo's src/init when using Rojo; executor preview: ExecutorPreview.luau.
 -- =====================================================================
 
 local AZPrism = require(script.Parent.Parent.src)
