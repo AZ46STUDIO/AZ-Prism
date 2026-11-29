@@ -53,18 +53,6 @@ return {
 			menu = 8,
 			pill = 999,
 		},
-		font = {
-			heading = "GothamSemibold",
-			body = "GothamMedium",
-			label = "GothamMedium",
-			mono = "Code",
-		},
-		size = {
-			textTitle = 16,
-			textLabel = 14,
-			textDescription = 13,
-			textSmall = 12,
-		},
 		spacing = {
 			base = 4,
 			control = 8,
@@ -82,6 +70,7 @@ return {
 			textTitle = 17,
 			textLabel = 14,
 			textDescription = 12,
+			textSmall = 12,
 		},
 		window = {
 			width = 660,

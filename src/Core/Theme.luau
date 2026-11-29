@@ -51,6 +51,28 @@ export type ThemeInstance = {
 
 local Theme = {}
 
+-- Inverse of flatten(): dotted flat tokens → nested table (for saving
+-- custom theme configs as proper ThemeDef data).
+function Theme.nest(flat: { [string]: any }): { [string]: any }
+	local out: { [string]: any } = {}
+	for key, value in pairs(flat) do
+		local node = out
+		local parts = {}
+		for part in key:gmatch("[^%.]+") do
+			table.insert(parts, part)
+		end
+		for i = 1, #parts - 1 do
+			local p = parts[i]
+			if type(node[p]) ~= "table" then
+				node[p] = {}
+			end
+			node = node[p]
+		end
+		node[parts[#parts]] = value
+	end
+	return out
+end
+
 --// Registry of built-in / registered definitions --------------------------
 
 local definitions: { [string]: ThemeDef } = {}
@@ -223,6 +245,7 @@ end
 Theme.onChanged = Signal.new() -- fires (instance, id)
 
 local current: ThemeInstance? = nil
+local switching = false
 
 --- Returns the process-wide active theme instance (lazily = Neutral Dark).
 function Theme.currentTheme(): ThemeInstance
@@ -234,6 +257,11 @@ function Theme.currentTheme(): ThemeInstance
 		end
 		assert(def ~= nil, "[AZ-Prism] no themes registered")
 		current = Theme.new(def)
+		current.onChanged:Connect(function()
+			if not switching then
+				Theme.onChanged:Fire(current, current.def.id)
+			end
+		end)
 	end
 	return current
 end
@@ -248,7 +276,7 @@ function Theme.set(id: string, ctx: any?): boolean
 		return false
 	end
 	local inst = Theme.currentTheme()
-	if inst.def.id == id then
+	if inst.def == def then
 		return true
 	end
 
@@ -257,6 +285,7 @@ function Theme.set(id: string, ctx: any?): boolean
 	inst.effects = table.clone(def.effects or {})
 	inst.background = if def.background then table.clone(def.background) else nil
 
+	switching = true
 	local newFlat = Theme.flatten(def.tokens)
 	local seen: { [string]: boolean } = {}
 	for k, v in pairs(newFlat) do
@@ -269,6 +298,7 @@ function Theme.set(id: string, ctx: any?): boolean
 		end
 	end
 
+	switching = false
 	Theme.onChanged:Fire(inst, id)
 	return true
 end
@@ -284,5 +314,20 @@ end
 -- runtime via AZPrism.registerTheme(def) / Theme.register(def).
 Theme.register(require(script.Parent.Themes.NeutralDark))
 Theme.register(require(script.Parent.Themes.Light))
+
+-- Phase 4 theme pack (4.4): each with its own surface/accent identity.
+Theme.register(require(script.Parent.Themes.NoirRouge))
+Theme.register(require(script.Parent.Themes.Midnight))
+Theme.register(require(script.Parent.Themes.Sakura))
+Theme.register(require(script.Parent.Themes.Snowfall))
+Theme.register(require(script.Parent.Themes.Rain))
+Theme.register(require(script.Parent.Themes.Sunset))
+Theme.register(require(script.Parent.Themes.Paper))
+Theme.register(require(script.Parent.Themes.Glacier))
+Theme.register(require(script.Parent.Themes.CatLounge))
+Theme.register(require(script.Parent.Themes.Bear))
+Theme.register(require(script.Parent.Themes.Matrix))
+Theme.register(require(script.Parent.Themes.Daybreak))
+Theme.register(require(script.Parent.Themes.Nightfall))
 
 return Theme

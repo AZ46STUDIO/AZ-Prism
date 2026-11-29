@@ -38,14 +38,14 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 | 2.5 | Position/Größe optional merken (Config-Speicher) | 🟡 | `saveWindowState`/`loadWindowState` (Config-Tests grün, gemocktem FS); Window-Integration `_saveWindowState` ungetestet, braucht `writefile` im Executor |
 | 2.6 | Tabs + Untertabs + Gruppen/Akkordeons mit Übergängen | 🟡 | `Tab/SubTab/Group` implementiert; Konstruktion + SubTab-Wechsel im Smoke-Test, Übergänge visuell manuell |
 | 2.7 | Letzten Tab optional merken | 📋 | noch nicht implementiert |
-| 2.8 | PC-Bedienung: Maus/Tastatur, frei belegbare Hotkeys | 🟡 | `Keybind`-Kern (Parse/Format/Match/Registry) 12 Tests grün; Live-Keybind-UI + Input-Verdrahtung fehlt |
+| 2.8 | PC-Bedienung: Maus/Tastatur, frei belegbare Hotkeys | 🟡 | Keybind-Kern und Capture-UI automatisiert getestet; Live-Geräteprüfung offen. |
 | 2.9 | Grundlegende Controller-Bedienung (Fokusr Rahmen, Navigation, A/B, Fokuswiederherstellung) | 🟡 | `Input.attachFocusRing`/`makeSelectable`/`setSelection` implementiert; Gamepad-Verhalten nur manuell in Roblox prüfbar |
 | 2.10 | Professioneller Loading Screen mit echten Ladephasen + Fehlerseite | 🟡 | `Loading` implementiert (Steps, Spinner/Check, Fehlerbanner); Lifecycle im Smoke-Test, Optik manuell |
 | 2.11 | Vollständiges Unload: Connections, UI, Ressourcen freigeben | ✅ | `Resources`-Registry (Root + Window-Child), idempotentes `unload()` inkl. `onUnload`-Callbacks — Test grün |
 | 2.12 | Dokumentation Hide/Minimize/Close/Unload-Unterschiede | ✅ | Lebenszyklus-Tabelle in `docs/ARCHITECTURE.md`, Verhalten in `README.md` („Lifecycle") |
-| 2.13 | Minimale Elemente für ein nutzbares Grundgerüst (Label, Button, Toggle, Slider, Input, Divider, Tooltip) | 🟡 | Sechs Elemente implementiert + Smoke-Test (Set/Get/Disable/Destroy); Tooltip fehlt noch |
+| 2.13 | Minimale Elemente für ein nutzbares Grundgerüst (Label, Button, Toggle, Slider, Input, Divider, Tooltip) | ✅ | Basis-Elemente und Tooltip implementiert und gegen Stubs getestet. |
 | 2.14 | Beispielscript (`examples/Example.luau`) | 🟡 | geschrieben, noch nicht in Roblox ausgeführt |
-| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **122 Tests grün** (Core + UI + Dropdown + ColorPicker + Phase-3-Rest); **kein** Roblox-Laufzeittest |
+| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **144 Tests grün** (Core + UI + Dropdown + ColorPicker + Phase-3-Rest); **kein** Roblox-Laufzeittest |
 
 ## Phase 3 — UI-Elemente
 
@@ -54,7 +54,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 |  3.1 | Buttons mit Icon + Ladezustand | ✅ | Button: Icon, risky-Style, setLoading (Spinner, Klicks gesperrt), setIcon/setText — Tests |
 | 3.2 | Schalter, ggf. Mehrzustand-Schalter | ✅ | Segmented (2..N Optionen) mit Tests |
 | 3.3 | Slider (Wert) + **Range-Slider (min/max)** — Eigenentwicklung, Obsidian hat das nicht | ✅ | RangeSlider (zwei Griffe, lo<=hi, Tastatur/DPad) mit Tests |
-| 3.4 | Textfelder: Standard, Nummern, mehrzeilig, Passwort, Verify/Reset | ✅ | Input: multi-line, numeric, password, verify/Reset — Tests in 09 |
+| 3.4 | Textfelder: Standard, Nummern, mehrzeilig, Passwort, Verify/Reset | 🟡 | Input mit Validierung; Passwort-Maskierung nicht unterstützt, password=true schlägt sicher fehl. |
 | 3.5 | Dropdown Einzelauswahl + Suche | ✅ | Dropdown Einzelauswahl + Suche — 9 Tests |
 | 3.6 | Dropdown Multi-Select: Alle auswählen / Auswahl löschen / Anzahl | ✅ | Multi-Select mit Alle auswählen/Leeren |
 | 3.7 | Dropdown mit Kategorien, Icons, Beschreibungen, dynamischen Werten | ✅ | Kategorien, Icons, Beschreibungen, setOptions |
@@ -76,26 +76,26 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 
 | # | Aufgabe | Status | Notizen |
 | --- | --- | --- | --- |
-| 4.1 | Theme-System: Tokens, Akzent, Transparenz, optische Eigenschaften | 📋 | |
-| 4.2 | Theme-Editor: erstellen/speichern/laden, Vorschau, sanfter Wechsel | 📋 | |
-| 4.3 | Standard-Theme „Neutral Dark" + „Light" | 📋 | |
-| 4.4 | Themes: Black-Red, Midnight, Sakura, Snowfall, Rain, Sunset, Paper, Ice, Cat Lounge, Bear, Matrix, Tag/Nacht | 📋 | Keine reinen Umfärbungen — je eigene Akzent-/Effektidentität |
-| 4.5 | Itachi-Theme (Sharingan optional drehbar, Blut-Animation abschaltbar) | 📋 | Nur mit nutzbaren Rechten an Bildern; Upload durch Nutzer, keine urheberrechtlich fremden Assets im Repo |
-| 4.6 | Eigene Hintergründe (Bild/Farbe), Transparenz, nur-Menü vs. gesamter Bildschirm | 📋 | Roblox-Asset-Regeln beachten |
-| 4.7 | Configs: erstellen/speichern/laden/umbenennen/löschen, Liste durchsuchen | 📋 | `src/Core/Config.luau`; braucht Executor-Dateizugriff |
-| 4.8 | Autoload, Bestätigung vor Löschen, Reset auf Default | 📋 | |
-| 4.9 | Theme-Configs von Script-Configs trennen, Versionsbehandlung | 📋 | |
-| 4.10 | Animationsqualität: voll/reduziert/aus, Speed, Effektstärke, Reduced-Motion, Effekt-Vorschau, Navigationsgeräusche mit Lautstärke | 📋 | |
+| 4.1 | Theme-System: Tokens, Akzent, Transparenz, optische Eigenschaften | 🟡 | Token-System, Live-Akzent und Hintergrund-API automatisiert; visuelle Prüfung offen. |
+| 4.2 | Theme-Editor: erstellen/speichern/laden, Vorschau, sanfter Wechsel | 🟡 | Theme-Auswahl, Akzent und Kopie speichern/laden; kein vollständiger Editor oder sanfter Theme-Übergang. |
+| 4.3 | Standard-Theme „Neutral Dark" + „Light" | ✅ | Neutral Dark und Light, Token-Tests; visuelle Roblox-Prüfung offen. |
+| 4.4 | Themes: Black-Red, Midnight, Sakura, Snowfall, Rain, Sunset, Paper, Ice, Cat Lounge, Bear, Matrix, Tag/Nacht | 🟡 | 15 Paletten insgesamt; keine zugesicherten animierten Wetter-/Figureneffekte; Roblox-Prüfung offen. |
+| 4.5 | Itachi-Theme (Sharingan optional drehbar, Blut-Animation abschaltbar) | 📋 | Keine lizenzierten Artworks oder Sharingan-/Blut-Animation enthalten. |
+| 4.6 | Eigene Hintergründe (Bild/Farbe), Transparenz, nur-Menü vs. gesamter Bildschirm | 🟡 | Farbe, Bild, Transparenz, Fenster/Vollbild; gegen Stubs getestet, Layering in Roblox offen. |
+| 4.7 | Configs: erstellen/speichern/laden/umbenennen/löschen, Liste durchsuchen | 🟡 | Config-UI speichern/laden/löschen; Kern unterstützt Umbenennen, UI-Suche/Umbenennen fehlen; Executor-FS nötig. |
+| 4.8 | Autoload, Bestätigung vor Löschen, Reset auf Default | 🟡 | Autoload und Löschbestätigung getestet; Reset auf Default fehlt. |
+| 4.9 | Theme-Configs von Script-Configs trennen, Versionsbehandlung | 🟡 | Theme-/Script-Dateien getrennt; Versionsmigration fehlt. |
+| 4.10 | Animationsqualität: voll/reduziert/aus, Speed, Effektstärke, Reduced-Motion, Effekt-Vorschau, Navigationsgeräusche mit Lautstärke | 🟡 | Qualität, Tempo, Reduced Motion, Vorschau; Effektstärke und Navigationsgeräusche fehlen. |
 
 ## Phase 5 — Erweiterungen
 
 | # | Aufgabe | Status | Notizen |
 | --- | --- | --- | --- |
-| 5.1 | Eigene Icon-Bibliothek (Ziel 200+, konsistenter Stil, Such-/Kategorie-/Vorschau-API) | 📋 | Roblox kann SVG nicht direkt rendern → geplante Auslieferung als PNG-Atlas (self-hosted Upload durch Entwickler) + Glyph-Fallback; tatsächliche Zahl am Ende ehrlich melden |
-| 5.2 | AZotify: Audio-ID-Eingabe, Play/Pause/Next/Prev, Volume, Fortschritt, Playlists, Favoriten, Repeat/Shuffle, verständliche Fehler, kein Auto-Play | 📋 | Nur in der jeweiligen Erfahrung verfügbare Audio-IDs; keine Spotify-Zusage |
-| 5.3 | Key-System-UI (Eingabe, Key merken, Ladezustand, Link, Ablaufdatum, eigener Prüfserver-Adapter) | 📋 | Lokale Prüfung ≠ Sicherheit — Bedrohungsmodell dokumentieren |
-| 5.4 | Serverseitige Key-Prüfung (separates Backend, Geheimnisse nur serverseitig) | 📋 | Nur implementieren, wenn sauber machbar |
-| 5.5 | Spotify-Integration: Machbarkeit/Rechte/präzedenz geprüft und **ehrlich dokumentiert** | 📋 | Verdächtig nicht machbar über Roblox-Audio; Prüfung ≠ Zusage |
+| 5.1 | Eigene Icon-Bibliothek (Ziel 200+, konsistenter Stil, Such-/Kategorie-/Vorschau-API) | 🟡 | 53 registrierte Icons, Suche/Vorschau und optionaler Atlas-Hook; 200+ Ziel nicht erreicht, kein Atlas enthalten. |
+| 5.2 | AZotify: Audio-ID-Eingabe, Play/Pause/Next/Prev, Volume, Fortschritt, Playlists, Favoriten, Repeat/Shuffle, verständliche Fehler, kein Auto-Play | 🟡 | Audio-ID, Play/Pause/Next/Prev, Volume, Repeat/Shuffle, Playlist/Favoriten im Speicher, Seek API; keine vollständige Playlist-/Fortschritt-UI, kein Roblox-Audio-Test. |
+| 5.3 | Key-System-UI (Eingabe, Key merken, Ladezustand, Link, Ablaufdatum, eigener Prüfserver-Adapter) | 🟡 | Sichtbares Eingabefeld, Adapter und Ladezustand ohne Speicherung; kein Link, Ablaufdatum oder Key merken. Keine Sicherheitsgrenze. |
+| 5.4 | Serverseitige Key-Prüfung (separates Backend, Geheimnisse nur serverseitig) | 📋 | Kein Backend geliefert; geschützte Aktionen müssen serverseitig autorisiert werden. |
+| 5.5 | Spotify-Integration: Machbarkeit/Rechte/präzedenz geprüft und **ehrlich dokumentiert** | ✅ | Keine Spotify-Wiedergabe versprochen; Rechte/Roblox-Einschränkungen in docs/LIMITATIONS.md dokumentiert. |
 | 5.6 | Fenster-Snapping, Sidebar-Komprimierung, Custom Cursor, Watermark (Obsidian-Parität) | 📋 | |
 | 5.7 | Viewport-/Video-/Bild-Elemente | 📋 | |
 
@@ -103,12 +103,12 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 
 | # | Aufgabe | Status | Notizen |
 | --- | --- | --- | --- |
-| 6.1 | API-Dokumentation mit Beispielen je Element | 📋 | `docs/API.md` |
-| 6.2 | Beispielscript vollständig | 📋 | |
-| 6.3 | Feature-Vergleich aktualisieren | 📋 | laufend |
-| 6.4 | Roblox-/Executor-Einschränkungen dokumentieren | 📋 | `docs/LIMITATIONS.md` |
-| 6.5 | Bekannte offene Fehler/fehlende Features ehrlich auflisten | 📋 | `README.md` („Status") |
-| 6.6 | Lizenzhinweise (MIT von übernommenen Konzepten/Code, falls zutreffend) | 📋 | Eigene Implementierung bevorzugt; falls Code/Assets aus Obsidian übernommen werden: MIT-Attribution |
+| 6.1 | API-Dokumentation mit Beispielen je Element | 🟡 | docs/API.md enthält Beispiele je Element; nicht in Roblox ausgeführt, API-Referenz nicht vollständig. |
+| 6.2 | Beispielscript vollständig | 🟡 | examples/Example.luau aktualisiert; kein Roblox-Lauf, nicht jeder Kontrolltyp demonstriert. |
+| 6.3 | Feature-Vergleich aktualisieren | ✅ | Feature-Vergleich aktualisiert, Grenzen und offene Punkte dokumentiert. |
+| 6.4 | Roblox-/Executor-Einschränkungen dokumentieren | ✅ | docs/LIMITATIONS.md; Einschränkungen ohne Roblox-Test beschrieben. |
+| 6.5 | Bekannte offene Fehler/fehlende Features ehrlich auflisten | ✅ | README-Status und docs/LIMITATIONS.md. |
+| 6.6 | Lizenzhinweise (MIT von übernommenen Konzepten/Code, falls zutreffend) | ✅ | MIT-Lizenzdatei; Obsidian als Inspiration dokumentiert, kein übernommener Code/Assets. |
 
 ---
 
@@ -119,7 +119,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
   JSON, Animation-Policy) **plus** UI-Smoke (Fenster, Tabs, Gruppen, alle sechs
   Elemente, Loading, Notify, Unload) gegen Roblox-API-Stubs.
   Ausführung: `npm test` → `tests/run.mjs` (`@luau-rs/luau`, Luau-WASM).
-  **Stand: 122 Tests, 0 Fehler.**
+  **Stand: 144 Tests, 0 Fehler (18 Dateien).**
 - **Nicht automatisierbar hier:** echtes Roblox-GUI (Drag, Rendering, Gamepad-Fokus,
   Audio, Dateisystem der Umgebung). Solche Punkte werden als „manuell in Studio/
   Executor zu prüfen" gekennzeichnet und **nicht** als getestet ausgegeben.

@@ -420,6 +420,9 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 		if self.fullscreen then
 			return
 		end
+		if self._dragConnections then
+			for _, c in ipairs(self._dragConnections) do c:Disconnect() end
+		end
 		dragging = true
 		dragStart = input.Position
 		startPos = win.Position
@@ -458,9 +461,11 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 				if endConn then
 					endConn:Disconnect()
 				end
+				self._dragConnections = nil
 				self:_saveWindowState()
 			end
 		end)
+		self._dragConnections = { moveConn, endConn }
 	end)
 
 	-- Resize handle (bottom-right corner + right/bottom edges) -----------------
@@ -469,8 +474,10 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 	end
 
 	-- Theme change reapplication ----------------------------------------------
-	self._themeConn = Theme.onChanged:Connect(function()
-		self:_applyTheme()
+	self._themeConn = Theme.onChanged:Connect(function(inst)
+		if inst.def ~= self._lastThemeDef then
+			self:_applyTheme()
+		end
 	end)
 
 	-- Keyboard: focus ring on content when using keyboard ---------------------
@@ -576,6 +583,9 @@ function Window._buildResize(self: WindowHandle)
 		if self.fullscreen then
 			return
 		end
+		if self._resizeConnections then
+			for _, c in ipairs(self._resizeConnections) do c:Disconnect() end
+		end
 		local startSize = win.Size
 		local startPos = input.Position
 		local conn: RBXScriptConnection? = nil
@@ -603,10 +613,12 @@ function Window._buildResize(self: WindowHandle)
 				if endConn then
 					endConn:Disconnect()
 				end
+				self._resizeConnections = nil
 				self:setStatus(string.format("%dx%d", math.floor(win.Size.X.Offset), math.floor(win.Size.Y.Offset)))
 				self:_saveWindowState()
 			end
 		end)
+		self._resizeConnections = { conn, endConn }
 	end
 
 	for _, target in ipairs({ grip, rightEdge, bottomEdge }) do
@@ -647,10 +659,105 @@ function Window._watchLayout(self: WindowHandle)
 end
 
 function Window._applyTheme(self: WindowHandle)
-	-- Statusbar/sidebar already token-registered; refresh window title colors
-	-- are registered via Style. Everything registered through Style.refreshAll
-	-- happens in Theme.set. Nothing extra required here — hook exists for
-	-- per-window accent overrides later.
+	self._lastThemeDef = self.ctx.theme.def
+	-- Apply theme background definition (4.6) when present.
+	local bg = self.ctx and self.ctx.theme and self.ctx.theme.background
+	if self._themeBackgroundApplied then
+		self:clearBackground()
+		self._themeBackgroundApplied = false
+	end
+	if bg then
+		self:setBackground({
+			color = if bg.color then Color3.fromRGB(bg.color.r * 255, bg.color.g * 255, bg.color.b * 255) else nil,
+			image = bg.image,
+			transparency = bg.transparency,
+			scope = bg.scope,
+		})
+		self._themeBackgroundApplied = true
+	end
+end
+
+--// Background (4.6) ---------------------------------------------------------
+
+--- Overrides the window background: solid color and/or image, optional
+--- transparency, scope "window" (frame only) or "fullscreen" (dimming
+--- backdrop behind the window). Pass {} / nil to clear back to theme tokens.
+function Window.setBackground(self: WindowHandle, opts: any)
+	if self.destroyed then
+		return
+	end
+	opts = opts or {}
+	-- fullscreen backdrop
+	local backdrop = self._bgBackdrop
+	if opts.scope == "fullscreen" then
+		if not backdrop then
+			backdrop = Instance.new("Frame")
+			backdrop.Name = "bg-backdrop"
+			backdrop.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+			backdrop.BackgroundTransparency = 0.55
+			backdrop.BorderSizePixel = 0
+			backdrop.Size = UDim2.fromScale(1, 1)
+			backdrop.ZIndex = 0
+			backdrop.Parent = self.root or self.frame.Parent
+			self._bgBackdrop = backdrop
+		end
+		if opts.color then
+			backdrop.BackgroundColor3 = opts.color
+		end
+		if opts.transparency then
+			backdrop.BackgroundTransparency = opts.transparency
+		end
+		backdrop.Visible = true
+	elseif backdrop then
+		backdrop.Visible = false
+	end
+
+	-- window frame treatment
+	local target = self.frame
+	if opts.color and opts.scope ~= "fullscreen" then
+		Style.unregister(self.ctx, target)
+		target.BackgroundColor3 = opts.color
+		target.BackgroundTransparency = math.clamp(opts.transparency or 0, 0, 1)
+		self._bgOverride = true
+	end
+	if opts.image then
+		-- apply image via an ImageLabel layer under content if provided
+		local img = self._bgImage
+		if not img then
+			img = Instance.new("ImageLabel")
+			img.Name = "bg-image"
+			img.BackgroundTransparency = 1
+			img.BorderSizePixel = 0
+			img.ScaleType = Enum.ScaleType.Crop
+			img.Size = UDim2.fromScale(1, 1)
+			img.ZIndex = 0
+			img.Parent = target
+			self._bgImage = img
+		end
+		img.Parent = if opts.scope == "fullscreen" then backdrop else target
+		img.Image = tostring(opts.image)
+		img.ImageTransparency = opts.transparency or 0
+		img.Visible = true
+	elseif self._bgImage then
+		self._bgImage.Visible = false
+	end
+	if opts.color == nil and opts.image == nil and opts.scope ~= "fullscreen" then
+		-- clear window overrides → token-registered color returns on next
+		-- Style.refreshAll (theme switch); force refresh now:
+		self._bgOverride = false
+		target.BackgroundTransparency = 0
+		if self._bgImage then
+			self._bgImage.Visible = false
+		end
+		Style.register(self.ctx, target, { BackgroundColor3 = "bg.window" })
+	end
+end
+
+function Window.clearBackground(self: WindowHandle)
+	self:setBackground({})
+	if self._bgBackdrop then
+		self._bgBackdrop.Visible = false
+	end
 end
 
 --// Tabs ---------------------------------------------------------------------
@@ -887,6 +994,11 @@ function Window.destroy(self: WindowHandle)
 	self.destroyed = true
 	self.closed = true
 	self:_closePopups()
+	for _, connections in ipairs({ self._dragConnections or {}, self._resizeConnections or {} }) do
+		for _, connection in ipairs(connections) do connection:Disconnect() end
+	end
+	self._dragConnections = nil
+	self._resizeConnections = nil
 
 	for _, tab in ipairs(self.tabs) do
 		tab:destroy()

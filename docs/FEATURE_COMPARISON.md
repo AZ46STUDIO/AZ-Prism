@@ -20,16 +20,16 @@ Status legend matches `ROADMAP.md`: ✅ tested · 🟡 partial/untested · 📋 
 | Color picker | ✅ (HSV + transparency, Resizable dialog; **no hex/RGB input**) | **Self-developed:** SV area, hue/alpha bars, HEX + RGB fields with validation, sync rules, drag + keyboard/DPad, reset | 🟡 (17 automated tests; presets/favorites/previous-color pending; no Roblox run) |
 | Keybind input + KeyTab/AddKeyBox | ✅ | Core parser/registry/matcher ✅ tested; UI capture box | 🟡 → 📋 |
 | Notifications / Notify | ✅ | Toasts with type icons, hover-pause, sticky mode | 🟡 |
-| Dialogs / Context menu | ✅ | — | 📋 (Phase 3) |
+| Dialogs / Context menu | ✅ | Modal confirmation and context menus | ✅ (stub tests; real client untested) |
 | Loading screen | ✅ (steps, error, sidebar) | Steps + spinner/check states, error banner, branded sidebar | 🟡 |
-| Search (global) | ✅ | — | 📋 (later; nice-to-have) |
+| Search (global) | ✅ | Ctrl+K palette with tab/group/element navigation | ✅ (stub tests) |
 
 ## Theming & config
 
 | Feature | Obsidian (ThemeManager/SaveManager) | AZ-Prism | Status |
 |---|---|---|---|
 | Token-based themes | Built-in themes (Default, BBot, Fatality, Nord, Dracula, Catppuccin) | Data-token engine, registry, in-place switch, overrides validation | ✅ (automated) |
-| Built-in themes | 6 | Neutral Dark (default), Light — own design language first | ✅ (2 shipped, more planned) |
+| Built-in themes | 6 | 15 token palettes; Neutral Dark default | 🟡 (token tests; no animated weather or Roblox visual test) |
 | Custom theme register/override | ✅ | `registerTheme` + `validateOverrides` | ✅ (automated) |
 | Config save/load | SaveManager (executor files) | Own JSON codec + executor backend, scopes, rename/overwrite rules | ✅ (automated, mocked FS) |
 | Window state persistence | ✅ | x/y/w/h/fullscreen via `window.json` | 🟡 (save path tested, no Roblox run) |
@@ -44,10 +44,10 @@ Status legend matches `ROADMAP.md`: ✅ tested · 🟡 partial/untested · 📋 
 | Gamepad (A/B, focus restore) | partial | Per-element `Selectable` (Slider/Dropdown/ColorPicker arrows + DPad), focus-ring helper; full A/B focus-restore flow pending | 🟡 |
 | Touch / small screens | ✅ (DPI scale) | Safe-area ScreenGui, responsive two-column ⇄ stacked layout | 🟡 |
 | Animation quality levels | — | full / reduced / off + reduced-motion + speed 0.5–2 | ✅ (automated) |
-| Icons | PNG assets | Code-drawn chrome icons + glyph fallback (asset-free day one); PNG atlas hook for Phase 5 | 🟡 (code icons render-tested; **200+ icons = Phase 5 goal, not current count**) |
+| Icons | PNG assets | 53 registered code/glyph icons; optional atlas hook | 🟡 (200+ remains a goal; no atlas shipped) |
 | Code-drawn logo | Watermark/custom branding | Prism mark + spectrum fan, optional pulse (motion policy aware) | 🟡 |
 | Custom cursor / DPI scale / watermark | ✅ | — | 📋/⛔ (noted, priority low) |
-| Dependency boxes, per-element Settings gear, CopyColor | ✅ | — | 📋 (later polish) |
+| Dependencies and reset | ✅ | Dependencies and reset handles implemented | 🟡 (stub tests, no Roblox run) |
 
 ## Intentional AZ-Prism advantages
 
@@ -62,3 +62,7 @@ Status legend matches `ROADMAP.md`: ✅ tested · 🟡 partial/untested · 📋 
 - No Obsidian code, assets, or themes are vendored (MIT license obligations
   respected by **not** taking code; design is original).
 - Watermark/custom cursor/DPI: tracked as optional polish, not core.
+
+## Extensions and delivery
+
+AZotify supports a basic in-memory player and optional UI with no autoplay; real Roblox audio permissions and asynchronous failures are untested. KeySystem is only a client-side adapter, not a security boundary; no server backend is provided. See [limitations](LIMITATIONS.md). No single-file distribution is built.

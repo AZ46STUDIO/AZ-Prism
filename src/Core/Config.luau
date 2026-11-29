@@ -208,11 +208,16 @@ function Config.loadWindowState(): (any?, string?)
 	return Config.loadJson(dir() .. "/window.json")
 end
 
+-- Names are untrusted even when they come from a persisted autoload file.
+local function validName(name: any): boolean
+	return type(name) == "string" and name ~= "" and not name:find("[/\\]") and not name:find("%.%.") and not name:find("[%c]")
+end
+
 -- Script configs --------------------------------------------------------------
 
 function Config.saveConfig(name: string, data: any): SaveResult
-	if type(name) ~= "string" or name == "" then
-		return { ok = false, err = "Name darf nicht leer sein." }
+	if not validName(name) then
+		return { ok = false, err = "Name darf nicht leer sein oder ungültige Zeichen enthalten." }
 	end
 	if name:find("[/\\]") or name:find("%.%.") then
 		return { ok = false, err = "Ungültige Zeichen im Namen." }
@@ -221,13 +226,14 @@ function Config.saveConfig(name: string, data: any): SaveResult
 end
 
 function Config.loadConfig(name: string): (any?, string?)
-	if type(name) ~= "string" or name == "" then
-		return nil, "Name darf nicht leer sein."
+	if not validName(name) then
+		return nil, "Ungültiger Name."
 	end
 	return Config.loadJson(dir() .. "/configs/" .. name .. ".json")
 end
 
 function Config.deleteConfig(name: string): SaveResult
+	if not validName(name) then return { ok = false, err = "Ungültiger Name." } end
 	return Config.deleteFile(dir() .. "/configs/" .. name .. ".json")
 end
 
@@ -237,6 +243,7 @@ end
 
 -- Renames a config; fails when target already exists (unless overwrite).
 function Config.renameConfig(from: string, to: string, overwrite: boolean?): SaveResult
+	if not validName(from) or not validName(to) then return { ok = false, err = "Ungültiger Name." } end
 	local data, err = Config.loadConfig(from)
 	if err then
 		return { ok = false, err = err }
@@ -257,6 +264,7 @@ end
 -- Autoload ------------------------------------------------------------------
 
 function Config.saveAutoload(name: string?): SaveResult
+	if name ~= nil and not validName(name) then return { ok = false, err = "Ungültiger Name." } end
 	local value = name or "none"
 	return Config.writeFile(dir() .. "/autoload.txt", value)
 end
@@ -288,17 +296,19 @@ end
 -- Theme configs (kept separate from script configs) ---------------------------
 
 function Config.saveThemeConfig(name: string, data: any): SaveResult
-	if type(name) ~= "string" or name == "" then
+	if not validName(name) then
 		return { ok = false, err = "Name darf nicht leer sein." }
 	end
 	return Config.saveJson(dir() .. "/themes/" .. name .. ".json", data)
 end
 
 function Config.loadThemeConfig(name: string): (any?, string?)
+	if not validName(name) then return nil, "Ungültiger Name." end
 	return Config.loadJson(dir() .. "/themes/" .. name .. ".json")
 end
 
 function Config.deleteThemeConfig(name: string): SaveResult
+	if not validName(name) then return { ok = false, err = "Ungültiger Name." } end
 	return Config.deleteFile(dir() .. "/themes/" .. name .. ".json")
 end
 

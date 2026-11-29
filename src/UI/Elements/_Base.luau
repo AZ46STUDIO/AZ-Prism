@@ -106,6 +106,8 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 	local handle: any = {
 		id = id,
 		type = typeName,
+		sensitive = cfg.password == true or cfg.sensitive == true,
+		persist = cfg.persist ~= false and (typeName ~= "Input" or cfg.persist == true),
 		row = row,
 		label = label,
 		control = control,

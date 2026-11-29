@@ -17,6 +17,8 @@ export type NotifyOpts = {
 }
 
 local Notify = {}
+local cards = setmetatable({}, { __mode = "k" })
+local ownedGui: any = nil
 
 local DEFAULT_DURATION = 4
 
@@ -45,6 +47,7 @@ local function ensureGui(): ScreenGui
 		return host
 	end
 	local newGui = Instance.new("ScreenGui")
+	ownedGui = newGui
 	newGui.Name = "AZPrismNotifications"
 	newGui.ResetOnSpawn = false
 	newGui.IgnoreGuiInset = true
@@ -186,6 +189,7 @@ function Notify.push(opts: NotifyOpts)
 	pad.Parent = card
 
 	card.Parent = gui
+	cards[card] = true
 
 	-- enter animation
 	if Animation.isMotionEnabled() then
@@ -220,6 +224,7 @@ function Notify.push(opts: NotifyOpts)
 					task.wait(0.22)
 				end
 				if card.Parent then
+					cards[card] = nil
 					card:Destroy()
 				end
 			end
@@ -229,9 +234,21 @@ function Notify.push(opts: NotifyOpts)
 		card.Active = true
 		card.InputBegan:Connect(function(input)
 			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				cards[card] = nil
 				card:Destroy()
 			end
 		end)
+	end
+end
+
+function Notify.clear()
+	for card in pairs(cards) do
+		cards[card] = nil
+		card:Destroy()
+	end
+	if ownedGui then
+		ownedGui:Destroy()
+		ownedGui = nil
 	end
 end
 

@@ -84,6 +84,18 @@ end
 
 AZPrism.makeContext = makeContext
 
+-- ScreenGuis need a PlayerGui or an explicitly supplied parent to be visible.
+local function resolveParent(opts: any?): any
+	if opts and opts.parent then return opts.parent end
+	local ok, playerGui = pcall(function()
+		local player = game:GetService("Players").LocalPlayer
+		if not player then return nil end
+		return player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui")
+	end)
+	if ok and playerGui then return playerGui end
+	error("[AZ-Prism] No PlayerGui available; pass a parent when creating the UI.")
+end
+
 --// Window / Loading ---------------------------------------------------------
 
 -- After :unload() the library is torn down. The next create* call starts a
@@ -99,6 +111,7 @@ end
 function AZPrism.createWindow(opts: any?): any
 	rearm()
 	local ctx = makeContext()
+	ctx.parent = resolveParent(opts)
 	local win = Window.new(ctx, opts or {})
 	state.window = win
 	-- window registers its own teardown in ctx.resources
@@ -108,6 +121,7 @@ end
 function AZPrism.createLoading(opts: any?): any
 	rearm()
 	local ctx = makeContext()
+	ctx.parent = resolveParent(opts)
 	local loading = Loading.new(ctx, opts)
 	state.loading = loading
 	resources:add(function()
@@ -232,6 +246,7 @@ function AZPrism.unload()
 
 	-- tear down tracked resources (window, loading, connections…)
 	resources:destroyAll()
+	Notify.clear()
 
 	state.window = nil
 	state.loading = nil
@@ -245,10 +260,29 @@ end
 --  Re-exports for power users
 -- =====================================================================
 AZPrism.Style = Style
+local Settings = require(script.UI.Settings)
+Settings._bind(AZPrism)
+AZPrism.Settings = Settings
 AZPrism.Animation = Animation
 AZPrism.Input = Input
 AZPrism.Json = Json
 AZPrism.Logo = Logo
 AZPrism.Util = Util
+
+-- Optional extensions are bound to the library lifecycle.
+AZPrism.AZotify = require(script.Extensions.AZotify)
+AZPrism.KeySystem = require(script.Extensions.KeySystem)
+function AZPrism.createAudioPlayer(opts: any?): any
+	rearm()
+	local player = AZPrism.AZotify.new(opts)
+	resources:add(player, "AZotify")
+	return player
+end
+function AZPrism.createKeySystem(verify: (string) -> any): any
+	rearm()
+	local controller = AZPrism.KeySystem.new(verify)
+	resources:add(controller, "KeySystem")
+	return controller
+end
 
 return AZPrism

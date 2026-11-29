@@ -4,9 +4,7 @@
 --  A complete showcase of the library: loading screen, window, tabs,
 --  groups, every element, themes, notifications, keybinds.
 --
---  Loadstring:
---    local AZPrism = loadstring(game:HttpGet("…/AZ-Prism/dist/AZ-Prism.lua"))()
---  Or require() the repo's src/init when using Rojo.
+--  Require the repo's src/init when using Rojo; no bundled dist exists yet.
 -- =====================================================================
 
 local AZPrism = require(script.Parent.Parent.src)
@@ -40,8 +38,8 @@ loading:setStep(3, "Elemente aufbauen")
 -- 2) Tabs, sub-tabs, groups
 -- ---------------------------------------------------------------------
 
-local mainTab = window:addTab({ id = "main", label = "Home", icon = "media.home" })
-local settingsTab = window:addTab({ id = "settings", label = "Einstellungen", icon = "media.settings" })
+local mainTab = window:addTab({ id = "main", label = "Home", icon = "nav.home" })
+local settingsTab = window:addTab({ id = "examples", label = "Beispiele", icon = "nav.settings" })
 
 local general = mainTab:addGroup({ id = "general", title = "Allgemein", description = "Basis-Funktionen" })
 local actions = mainTab:addGroup({ id = "actions", title = "Aktionen", side = "right" })
@@ -124,42 +122,8 @@ actions:addLabel({ id = "hint", text = "Tipp: Elemente haben setValue/getValue."
 local visuals = settingsTab:addSubTab({ id = "visuals", label = "Visual" })
 local behavior = settingsTab:addSubTab({ id = "behavior", label = "Verhalten" })
 
-local visualsGroup = visuals:addGroup({ id = "theme", title = "Theme" })
-visualsGroup:addButton({
-	id = "theme-dark",
-	label = "Neutral Dark",
-	callback = function()
-		AZPrism.setTheme("neutral-dark")
-	end,
-})
-visualsGroup:addButton({
-	id = "theme-light",
-	label = "Light",
-	callback = function()
-		AZPrism.setTheme("light")
-	end,
-})
-
-local animGroup = behavior:addGroup({ id = "anim", title = "Animation" })
-local reduced = animGroup:addToggle({
-	id = "reduced",
-	label = "Reduced Motion",
-	default = false,
-	callback = function(v)
-		AZPrism.setReducedMotion(v)
-	end,
-})
-local quality = animGroup:addSlider({
-	id = "anim-speed",
-	label = "Animations-Speed",
-	min = 0.5,
-	max = 2,
-	default = 1,
-	rounding = 2,
-	callback = function(v)
-		AZPrism.setSpeed(v)
-	end,
-})
+visuals:addGroup({ id = "visual", title = "Visual" }):addLabel({ text = "Untertab-Beispiel" })
+behavior:addGroup({ id = "behavior", title = "Verhalten" }):addLabel({ text = "Weitere Einstellungen" })
 
 -- ---------------------------------------------------------------------
 -- 3) Element handles for external control
@@ -169,8 +133,9 @@ local quality = animGroup:addSlider({
 godMode:setValue(false)
 speed:setValue(16)
 local _ = playerName:getValue()
-local _ = quality:getValue()
-local _ = reduced:getValue()
+
+-- Build after app controls and initial defaults so autoload can apply last.
+AZPrism.Settings.build(window)
 
 -- ---------------------------------------------------------------------
 -- 4) Finish loading, show the window

@@ -12,6 +12,8 @@ local Input = {}
 --        multiline?, maxLength?, verify?, allowEmpty?, emptyReset?,
 --        clearOnFocus?, clearOnBlur?, finished?, callback?, order?, tooltip? }
 function Input.create(ctx: any, group: any, cfg: any): any
+	-- Roblox TextBox has no Password property. Fail closed rather than showing a secret.
+	assert(cfg.password ~= true, "Password masking is not supported by Roblox TextBox; do not enter secrets here.")
 	local multiline = cfg.multiline == true
 	local numeric = cfg.numeric == true
 
@@ -64,9 +66,6 @@ function Input.create(ctx: any, group: any, cfg: any): any
 
 	if cfg.maxLength then
 		box.MaxVisibleGraphemes = cfg.maxLength
-	end
-	if cfg.password then
-		box.Password = true
 	end
 	box.Parent = control
 
