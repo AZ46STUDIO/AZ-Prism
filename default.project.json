@@ -1,0 +1,12 @@
+{
+  "name": "AZ-Prism",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "AZPrism": {
+        "$path": "src"
+      }
+    }
+  }
+}
