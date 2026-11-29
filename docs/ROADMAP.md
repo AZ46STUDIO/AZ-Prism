@@ -45,7 +45,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 | 2.12 | Dokumentation Hide/Minimize/Close/Unload-Unterschiede | ✅ | Lebenszyklus-Tabelle in `docs/ARCHITECTURE.md`, Verhalten in `README.md` („Lifecycle") |
 | 2.13 | Minimale Elemente für ein nutzbares Grundgerüst (Label, Button, Toggle, Slider, Input, Divider, Tooltip) | ✅ | Basis-Elemente und Tooltip implementiert und gegen Stubs getestet. |
 | 2.14 | Beispielscript (`examples/Example.luau`) | 🟡 | geschrieben, noch nicht in Roblox ausgeführt |
-| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **144 Tests grün** (Core + UI + Dropdown + ColorPicker + Phase-3-Rest); **kein** Roblox-Laufzeittest |
+| 2.15 | Automatisierte Tests für Kernlogik (Signal, Color, Keybind, Theme, Config, Util) | ✅ | `tests/run.mjs` (@luau-rs/luau) + Roblox-Stubs; **145 Tests grün** (Core + UI + Dropdown + ColorPicker + Phase-3-Rest); **kein** Roblox-Laufzeittest |
 
 ## Phase 3 — UI-Elemente
 
@@ -92,7 +92,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
 | # | Aufgabe | Status | Notizen |
 | --- | --- | --- | --- |
 | 5.1 | Eigene Icon-Bibliothek (Ziel 200+, konsistenter Stil, Such-/Kategorie-/Vorschau-API) | 🟡 | 53 registrierte Icons, Suche/Vorschau und optionaler Atlas-Hook; 200+ Ziel nicht erreicht, kein Atlas enthalten. |
-| 5.2 | AZotify: Audio-ID-Eingabe, Play/Pause/Next/Prev, Volume, Fortschritt, Playlists, Favoriten, Repeat/Shuffle, verständliche Fehler, kein Auto-Play | 🟡 | Audio-ID, Play/Pause/Next/Prev, Volume, Repeat/Shuffle, Playlist/Favoriten im Speicher, Seek API; keine vollständige Playlist-/Fortschritt-UI, kein Roblox-Audio-Test. |
+| 5.2 | AZotify: Audio-ID-Eingabe, Play/Pause/Next/Prev, Volume, Fortschritt, Playlists, Favoriten, Repeat/Shuffle, verständliche Fehler, kein Auto-Play | 🟡 | Audio-ID, Play/Pause/Next/Prev, Volume, Repeat/Shuffle, Playlist/Favoriten im Speicher, Auswahl und manuell aktualisierter Fortschritt; Entfernen, Persistenz und automatische Fortschrittsanzeige fehlen; kein Roblox-Audio-Test. |
 | 5.3 | Key-System-UI (Eingabe, Key merken, Ladezustand, Link, Ablaufdatum, eigener Prüfserver-Adapter) | 🟡 | Sichtbares Eingabefeld, Adapter und Ladezustand ohne Speicherung; kein Link, Ablaufdatum oder Key merken. Keine Sicherheitsgrenze. |
 | 5.4 | Serverseitige Key-Prüfung (separates Backend, Geheimnisse nur serverseitig) | 📋 | Kein Backend geliefert; geschützte Aktionen müssen serverseitig autorisiert werden. |
 | 5.5 | Spotify-Integration: Machbarkeit/Rechte/präzedenz geprüft und **ehrlich dokumentiert** | ✅ | Keine Spotify-Wiedergabe versprochen; Rechte/Roblox-Einschränkungen in docs/LIMITATIONS.md dokumentiert. |
@@ -119,7 +119,7 @@ dieser Datei ehrlich nachgehalten — nichts wird auf ✅ gesetzt, nur weil es
   JSON, Animation-Policy) **plus** UI-Smoke (Fenster, Tabs, Gruppen, alle sechs
   Elemente, Loading, Notify, Unload) gegen Roblox-API-Stubs.
   Ausführung: `npm test` → `tests/run.mjs` (`@luau-rs/luau`, Luau-WASM).
-  **Stand: 144 Tests, 0 Fehler (18 Dateien).**
+  **Stand: 145 Tests, 0 Fehler (18 Dateien).**
 - **Nicht automatisierbar hier:** echtes Roblox-GUI (Drag, Rendering, Gamepad-Fokus,
   Audio, Dateisystem der Umgebung). Solche Punkte werden als „manuell in Studio/
   Executor zu prüfen" gekennzeichnet und **nicht** als getestet ausgegeben.

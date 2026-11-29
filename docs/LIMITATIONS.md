@@ -18,7 +18,7 @@ The KeySystem is an optional client UI and adapter, **not authentication or auth
 
 ## Audio and external assets
 
-AZotify does not autoplay and plays only Roblox audio asset IDs accessible to the experience. Playback can fail due to rights, moderation, privacy, availability, or networking, sometimes asynchronously; the current API cannot reliably detect every such failure. Only use licensed/permitted assets. Playlists and favorites are memory-only; playlist/favorite/progress controls are incomplete. No Spotify streaming or Spotify-to-Roblox Audio integration is supplied or promised: licensing and Roblox asset access prevent assuming such a connection. No third-party anime art, Itachi images or music are bundled.
+AZotify does not autoplay and plays only Roblox audio asset IDs accessible to the experience. Playback can fail due to rights, moderation, privacy, availability, or networking, sometimes asynchronously; the current API cannot reliably detect every such failure. Only use licensed/permitted assets. Playlists and favorites are memory-only; removal, persistence and automatic progress updates are missing. No Spotify streaming or Spotify-to-Roblox Audio integration is supplied or promised: licensing and Roblox asset access prevent assuming such a connection. No third-party anime art, Itachi images or music are bundled.
 
 ## Visual features
 

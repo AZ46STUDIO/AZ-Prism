@@ -117,7 +117,7 @@ function AZotify.new(opts: any?): any
 			if self.destroyed then return end
 			if self.repeatMode == "one" then
 				self:play(self.index)
-			elseif self.index < #self.tracks or self.repeatMode == "all" then
+			elseif self.shuffle or self.index < #self.tracks or self.repeatMode == "all" then
 				self:next()
 			end
 		end)
@@ -133,11 +133,48 @@ function AZotify.build(win: any, player: any, notify: ((string) -> ())?): any
 	local tab = win:addTab({ id = "azotify", label = "AZotify", icon = "music.play" })
 	local group = tab:addGroup({ id = "player", title = "Audio", description = "Nur erlaubte Roblox-Audio-IDs; kein Autoplay." })
 	local field = group:addInput({ id = "audioId", label = "Audio-ID", default = "", allowEmpty = true })
-	group:addButton({ id = "audioAdd", label = "Zur Playlist hinzufügen", callback = function() report(player:add(field:getValue())) end })
-	group:addButton({ id = "audioPlay", label = "Abspielen", callback = function() report(player:play()) end })
+	local labels: { string } = {}
+	local selectedIndex = player.index
+	local function makeLabels()
+		labels = {}
+		for i, track in ipairs(player.tracks) do
+			table.insert(labels, tostring(i) .. ". " .. track.title)
+		end
+		return labels
+	end
+	local playlist = group:addDropdown({ id = "audioPlaylist", label = "Playlist", options = makeLabels(), callback = function(value)
+		for i, label in ipairs(labels) do
+			if label == value then selectedIndex = i; break end
+		end
+	end })
+	group:addButton({ id = "audioAdd", label = "Zur Playlist hinzufügen", callback = function()
+		local ok, err = player:add(field:getValue())
+		report(ok, err)
+		if ok then
+			if selectedIndex == 0 then selectedIndex = player.index end
+			playlist:setOptions(makeLabels())
+		end
+	end })
+	group:addButton({ id = "audioPlay", label = "Abspielen", callback = function() report(player:play(selectedIndex)) end })
 	group:addButton({ id = "audioPause", label = "Pausieren", callback = function() report(player:pause()) end })
-	group:addButton({ id = "audioPrevious", label = "Zurück", callback = function() report(player:previous()) end })
-	group:addButton({ id = "audioNext", label = "Weiter", callback = function() report(player:next()) end })
+	group:addButton({ id = "audioPrevious", label = "Zurück", callback = function()
+		local ok, err = player:previous(); report(ok, err)
+		if ok then selectedIndex = player.index; playlist:setValue(labels[selectedIndex]) end
+	end })
+	group:addButton({ id = "audioNext", label = "Weiter", callback = function()
+		local ok, err = player:next(); report(ok, err)
+		if ok then selectedIndex = player.index; playlist:setValue(labels[selectedIndex]) end
+	end })
+	group:addButton({ id = "audioFavorite", label = "Favorit umschalten", callback = function()
+		local track = player.tracks[selectedIndex]
+		if not track then report(false, "Kein Titel ausgewählt."); return end
+		player:setFavorite(track.id, not player.favorites[track.id])
+	end })
+	local progress = group:addProgress({ id = "audioProgress", label = "Fortschritt", value = 0, max = 1, showValue = true })
+	group:addButton({ id = "audioRefreshProgress", label = "Fortschritt aktualisieren", callback = function()
+		local position, duration = player:getProgress()
+		progress:setValue(if duration > 0 then position / duration else 0)
+	end })
 	group:addSlider({ id = "audioVolume", label = "Lautstärke", min = 0, max = 1, default = 0.5, rounding = 2, callback = function(v) player:setVolume(v) end })
 	group:addToggle({ id = "audioShuffle", label = "Zufall", callback = function(v) player.shuffle = v end })
 	group:addSegmented({ id = "audioRepeat", label = "Wiederholen", options = { "off", "one", "all" }, default = "off", callback = function(v) player:setRepeat(v) end })

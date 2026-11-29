@@ -67,7 +67,7 @@ local ok, err = player:add("123456", "My permitted track")
 AZ.AZotify.build(window, player, function(message) warn(message) end)
 ```
 
-`getProgress()` returns position and duration in seconds (duration may be zero until loaded). The player keeps its playlist and favorites in memory; it does not currently offer playlist management, favorite or progress UI/persistence. Playback may fail asynchronously because of Roblox permissions/moderation and cannot be reliably diagnosed by this module yet. Destroy with `player:destroy()` or `AZ.unload()`. For tests a `{ sound = adapter }` can be injected; injected sound is stopped but not destroyed.
+`getProgress()` returns position and duration in seconds (duration may be zero until loaded). The player keeps its playlist and favorites in memory. The UI offers a basic playlist selector, favorite toggle and a manually refreshed progress display; removal, persistence and automatic progress updates are not implemented. Playback may fail asynchronously because of Roblox permissions/moderation and cannot be reliably diagnosed by this module yet. Destroy with `player:destroy()` or `AZ.unload()`. For tests a `{ sound = adapter }` can be injected; injected sound is stopped but not destroyed.
 
 ## Key adapter — not a security boundary
 

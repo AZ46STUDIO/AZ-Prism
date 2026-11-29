@@ -71,7 +71,7 @@ callbacks first, then tears down tracked resources in reverse order.
 
 ```bash
 npm install
-npm test          # 144 tests, Luau-WASM runner with Roblox API stubs
+npm test          # 145 tests, Luau-WASM runner with Roblox API stubs
 npm test -- --filter color
 ```
 
@@ -87,7 +87,7 @@ in Roblox Studio or an executor and are **not** claimed as tested.
 
 ## Status
 
-- **Tested (automated):** 144/144 tests pass (`npm test`, 2026-11-29) against Luau-WASM and Roblox stubs, including settings/config, 15 theme palettes, privacy checks and extension logic.
+- **Tested (automated):** 145/145 tests pass (`npm test`, 2026-11-29) against Luau-WASM and Roblox stubs, including settings/config, 15 theme palettes, privacy checks and extension logic.
 - **Implemented, not yet Roblox-tested:** rendering, real TweenService, dragging/resizing, gamepad/touch, audio playback and executor filesystem behavior.
 - **Partially implemented:** theme/config settings UI, AZotify player and key adapter. The key UI is **not security**; access must be enforced server-side. The key field is visible and never persisted. No key backend is included.
 - **Still open:** 200+ icons (currently 53), full audio UI and persistence, password masking, controller focus restore, picker presets, release bundle, and other roadmap items. See [limitations](docs/LIMITATIONS.md) and [roadmap](docs/ROADMAP.md).
