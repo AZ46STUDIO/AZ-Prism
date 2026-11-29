@@ -854,7 +854,7 @@ function Window.minimize(self: WindowHandle)
 	if not Animation.isMotionEnabled() then
 		win.Size = target
 	else
-		Animation.to(win, target, { duration = 0.18, style = Enum.EasingStyle.Quint, direction = Enum.EasingDirection.Out })
+		Animation.to(win, { Size = target }, { duration = 0.18, style = Enum.EasingStyle.Quint, direction = Enum.EasingDirection.Out })
 	end
 	self:setStatus("minimized")
 end
@@ -871,7 +871,7 @@ function Window.restore(self: WindowHandle)
 	if not Animation.isMotionEnabled() then
 		self.frame.Size = target
 	else
-		Animation.to(self.frame, target, { duration = 0.2, style = Enum.EasingStyle.Quint, direction = Enum.EasingDirection.Out })
+		Animation.to(self.frame, { Size = target }, { duration = 0.2, style = Enum.EasingStyle.Quint, direction = Enum.EasingDirection.Out })
 	end
 	self:setStatus("restored")
 end
@@ -888,6 +888,7 @@ function Window.toggleFullscreen(self: WindowHandle)
 		self._preFs = {
 			size = win.Size,
 			pos = win.Position,
+			anchor = win.AnchorPoint,
 		}
 		win.AnchorPoint = Vector2.new(0, 0)
 		win.Position = UDim2.fromOffset(0, 0)
@@ -898,6 +899,7 @@ function Window.toggleFullscreen(self: WindowHandle)
 		if self._preFs then
 			win.Size = self._preFs.size
 			win.Position = self._preFs.pos
+			win.AnchorPoint = self._preFs.anchor
 		else
 			win.AnchorPoint = Vector2.new(0.5, 0.5)
 			win.Position = UDim2.fromScale(0.5, 0.5)
