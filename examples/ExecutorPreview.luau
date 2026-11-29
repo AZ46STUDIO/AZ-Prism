@@ -4,16 +4,21 @@
 -- Nur erlaubte Bild-/Audio-Assets verwenden. Kein Audio-Autoplay.
 -- Die Bibliotheksversion ist fest auf einen überprüfbaren Commit gesetzt.
 
-local BUNDLE_URL = "https://raw.githubusercontent.com/AZ46STUDIO/AZ-Prism/676e84068c80fce90d822172f7d5d097a7b799b1/dist/AZ-Prism.lua"
+local stage = "Initialisierung"
+local function runPreview()
+local BUNDLE_URL = "https://raw.githubusercontent.com/AZ46STUDIO/AZ-Prism/38e76d6ecfc2af83fc7893b01f328025067f9f26/dist/AZ-Prism.lua"
 if type(loadstring) ~= "function" then
     error("AZ-Prism Vorschau: loadstring wird in dieser Umgebung nicht unterstützt.")
 end
+stage = "Bibliothek herunterladen"
 local ok, source = pcall(function() return game:HttpGet(BUNDLE_URL) end)
 if not ok or type(source) ~= "string" then
     error("AZ-Prism Vorschau: Bibliothek konnte nicht geladen werden: " .. tostring(source))
 end
+stage = "Bibliothek kompilieren"
 local chunk, compileError = loadstring(source)
 if not chunk then error("AZ-Prism Vorschau: Kompilierung fehlgeschlagen: " .. tostring(compileError)) end
+stage = "Bibliothek starten"
 local AZ = chunk()
 
 local function notify(title, message, kind)
@@ -30,12 +35,22 @@ local function describe(value)
 end
 
 -- Loading Screen: die Schritte sind die tatsächlichen Aufbauphasen dieses Scripts.
+stage = "Bildschirmgröße prüfen"
+local width, height = 720, 500
+local camera = workspace.CurrentCamera
+if camera and camera.ViewportSize.X > 0 and camera.ViewportSize.Y > 0 then
+    width = math.max(260, math.min(width, camera.ViewportSize.X - 20))
+    height = math.max(220, math.min(height, camera.ViewportSize.Y - 20))
+end
+stage = "Ladebildschirm erstellen"
 local loading = AZ.createLoading({
     title = "AZ-Prism Vorschau",
+    width = math.min(460, width), height = math.min(300, height),
     steps = { "Fenster", "Steuerelemente", "Erweiterungen", "Fertig" },
 })
 loading:setStep(1, "Fenster erstellen")
-local window = AZ.createWindow({ title = "AZ-Prism · Vorschau", width = 720, height = 500 })
+stage = "Fenster erstellen"
+local window = AZ.createWindow({ title = "AZ-Prism · Vorschau", width = width, height = height })
 AZ.Config.setScope("AZPrismPreview") -- eigene Configs; niemals Zugangsdaten speichern
 
 -- Startseite -----------------------------------------------------------------
@@ -64,6 +79,7 @@ intro:addButton({ id = "preview-unload", label = "Vorschau vollständig beenden"
     end, { critical = true })
 end })
 
+stage = "Elemente aufbauen"
 loading:setStep(2, "Steuerelemente aufbauen")
 
 -- Basis-Elemente --------------------------------------------------------------
@@ -158,6 +174,7 @@ background:addButton({ id = "demo-background-off", label = "Hintergrund zurücks
     window:clearBackground()
 end })
 
+stage = "Erweiterungen aufbauen"
 loading:setStep(3, "Erweiterungen aufbauen")
 
 -- AZotify: keine vorgegebenen Audiodateien und kein automatisches Abspielen.
@@ -178,11 +195,50 @@ end)
 
 -- Einstellungen zuletzt hinzufügen; Autoload für diese reine Vorschau aus.
 -- Dateizugriff und Config-Autoload hängen von der jeweiligen Umgebung ab.
+stage = "Einstellungen aufbauen"
 AZ.Settings.build(window, { autoload = false })
 
+stage = "Fenster anzeigen"
 loading:setStep(4, "Fertig")
 loading:complete()
 window:show()
 notify("AZ-Prism", "Vorschau bereit. Themes und Animationen findest du unter Einstellungen.", "success")
 
 return window
+end
+
+local ok, result = pcall(runPreview)
+if ok then return result end
+
+local message = "AZ-Prism Vorschau · " .. stage .. "\n" .. tostring(result)
+warn(message)
+-- A fallback that does not depend on AZ-Prism. Also report the error in the
+-- executor console; creating a diagnostic GUI may itself be blocked.
+pcall(function()
+    local player = game:GetService("Players").LocalPlayer
+    local parent = player and player:FindFirstChildOfClass("PlayerGui")
+    if not parent then return end
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "AZPrismPreviewError"
+    gui.ResetOnSpawn = false
+    gui.DisplayOrder = 2000
+    gui.Parent = parent
+    local label = Instance.new("TextLabel")
+    label.Name = "ErrorMessage"
+    label.Size = UDim2.new(0.9, 0, 0, 180)
+    label.Position = UDim2.new(0.05, 0, 0.2, 0)
+    label.BackgroundColor3 = Color3.fromRGB(38, 30, 34)
+    label.TextColor3 = Color3.fromRGB(255, 235, 235)
+    label.TextSize = 15
+    label.TextWrapped = true
+    label.Text = message .. "\nBitte Screenshot an den Entwickler senden."
+    label.Parent = gui
+    local close = Instance.new("TextButton")
+    close.Name = "Close"
+    close.Size = UDim2.new(0, 100, 0, 36)
+    close.Position = UDim2.new(0.5, -50, 0.2, 185)
+    close.Text = "Schließen"
+    close.Parent = gui
+    close.MouseButton1Click:Connect(function() gui:Destroy() end)
+end)
+error(message, 0)

@@ -4,13 +4,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Lua } from '@luau-rs/luau';
+import { createHash } from 'node:crypto';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const lua = await Lua.create({ sandbox: false });
 lua.execute(fs.readFileSync(path.join(root, 'tests/stubs.luau'), 'utf8'));
 lua.execute(fs.readFileSync(path.join(root, 'tests/fixtures/roblox-properties.luau'), 'utf8'));
 lua.execute('UserInputService = nil; GuiService = nil; TweenService = nil');
-const bundle = lua.execute(fs.readFileSync(path.join(root, 'dist/AZ-Prism.lua'), 'utf8'))[0];
+const bundleSource = fs.readFileSync(path.join(root, 'dist/AZ-Prism.lua'), 'utf8');
+const digest = createHash('sha256').update(bundleSource).digest('hex');
+if (digest !== 'f1c1ee2a42f0c04dc74cb610652bb8e56b539c174b4b65aecae563db9801c40e') throw new Error('Preview points to a different bundle; update and re-pin preview before testing');
+const bundle = lua.execute(bundleSource)[0];
 lua.globals.set('__bundle', bundle);
 lua.execute(`
     __httpUrl = nil
@@ -24,7 +28,7 @@ try {
   const preview = lua.execute(fs.readFileSync(path.join(root, 'examples/ExecutorPreview.luau'), 'utf8'))[0];
   lua.globals.set('__preview', preview);
   lua.execute(`
-    assert(__httpUrl == "https://raw.githubusercontent.com/AZ46STUDIO/AZ-Prism/676e84068c80fce90d822172f7d5d097a7b799b1/dist/AZ-Prism.lua")
+    assert(__httpUrl == "https://raw.githubusercontent.com/AZ46STUDIO/AZ-Prism/38e76d6ecfc2af83fc7893b01f328025067f9f26/dist/AZ-Prism.lua")
     assert(__preview ~= nil and not __preview.destroyed)
     for _, id in ipairs({
         "demo-label", "demo-divider", "demo-loading-button", "demo-toggle", "demo-slider", "demo-text", "demo-mode", "demo-dependent", "demo-keybind",
@@ -60,6 +64,7 @@ motionLua.execute(fs.readFileSync(path.join(root, 'tests/stubs.luau'), 'utf8'));
 motionLua.execute(fs.readFileSync(path.join(root, 'tests/fixtures/roblox-properties.luau'), 'utf8'));
 motionLua.execute(`
   UserInputService = nil; GuiService = nil; TweenService = nil
+  workspace.CurrentCamera = { ViewportSize = Vector2.new(360, 640) }
   TweenInfo = { new = function(...) return {} end }
   __tweenCount = 0
   __setService("TweenService", {
@@ -82,6 +87,7 @@ try {
   motionLua.globals.set('__preview', preview);
   motionLua.execute(`
     assert(__preview ~= nil and __preview.frame.Visible == true, "preview not visible")
+    assert(__preview.frame.Size.X.Offset == 340, "preview did not adapt to small viewport")
     assert(__tweenCount > 0, "preview did not use mock TweenService")
     assert(#__warnings == 0, table.concat(__warnings, "; "))
     __bundle.unload()
@@ -91,3 +97,26 @@ try {
   console.error('FAIL tween-enabled preview:', error.message);
   process.exit(1);
 }
+
+// Confirm that an HTTP failure is visible even when executor logs are hidden.
+const errorLua = await Lua.create({ sandbox: false });
+errorLua.execute(fs.readFileSync(path.join(root, 'tests/stubs.luau'), 'utf8'));
+errorLua.execute(fs.readFileSync(path.join(root, 'tests/fixtures/roblox-properties.luau'), 'utf8'));
+errorLua.execute(`
+  loadstring = function() return function() end end
+  game.HttpGet = function() error("simulated network failure") end
+`);
+let failedAsExpected = false;
+try {
+  errorLua.execute(fs.readFileSync(path.join(root, 'examples/ExecutorPreview.luau'), 'utf8'));
+} catch (error) {
+  failedAsExpected = error.message.includes('Bibliothek herunterladen');
+}
+if (!failedAsExpected) throw new Error('Expected stage-specific HTTP error');
+errorLua.execute(`
+  local playerGui = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("PlayerGui")
+  local gui = playerGui:FindFirstChild("AZPrismPreviewError")
+  assert(gui ~= nil, "fallback error screen not created")
+  assert(gui:FindFirstChild("ErrorMessage").Text:find("simulated network failure", 1, true))
+`);
+console.log('PASS preview displays a stage-specific HTTP error (mock)');
