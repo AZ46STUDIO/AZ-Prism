@@ -247,9 +247,7 @@ function KeybindBox.create(ctx: any, group: any, cfg: any): any
 					showWarning("Belegt: " .. conflictErr)
 				end
 			elseif input.UserInputType == Enum.UserInputType.MouseButton2
-				or input.UserInputType == Enum.UserInputType.MouseButton3
-				or input.UserInputType == Enum.UserInputType.MouseButton4
-				or input.UserInputType == Enum.UserInputType.MouseButton5 then
+				or input.UserInputType == Enum.UserInputType.MouseButton3 then
 				local newSpec = Keybind.specFromInput(input.UserInputType.Name, {})
 				if newSpec then
 					local ok, conflictErr = applySpec(newSpec)

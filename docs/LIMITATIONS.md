@@ -23,3 +23,7 @@ AZotify does not autoplay and plays only Roblox audio asset IDs accessible to th
 ## Visual features
 
 Theme packs are palettes, not full animated weather or character effects. Itachi, animated Sharingan/blood, 200+ curated icons, custom cursor, snapping, watermark, viewport/video components and sort-by-drag are not delivered. Color picker presets, favorites, previous-color display and comprehensive device testing remain open. There is no upscaling feature; upscaling cannot create genuine missing 4K detail. Audio controls for UI navigation are not provided. An image background needs a permitted Roblox asset and needs real-client layering tests.
+
+## Preview diagnostics
+
+The earlier preview was pinned to a bundle containing invalid `Enum.Font.GothamSemibold` references, which can prevent startup in Roblox. The updated preview pins a corrected build and shows a fallback error message if possible. The strict property/enum fixtures are still simulations, not an executor or Roblox test.

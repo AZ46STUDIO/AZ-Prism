@@ -15,10 +15,12 @@ local Button = {}
 function Button.create(ctx: any, group: any, cfg: any): any
 	local handle, row, label, control = Base.create(ctx, group, cfg, "Button", {
 		stacked = true,
-		height = 34,
+		height = 42,
 	})
-	handle.control.Visible = false
 	label.Visible = false
+	control.Visible = true
+	control.Position = UDim2.fromOffset(0, 0)
+	control.Size = UDim2.fromScale(1, 1)
 
 	local btn = Instance.new("TextButton")
 	btn.Name = "button"

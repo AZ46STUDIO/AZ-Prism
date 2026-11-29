@@ -115,7 +115,7 @@ function Logo.create(opts: LogoOptions?): LogoHandle
 		label.BackgroundTransparency = 1
 		label.Size = UDim2.new(1, -size - 6, 1, 0)
 		label.Position = UDim2.fromOffset(size + 6, 0)
-		label.Font = Enum.Font.GothamSemibold
+		label.Font = Enum.Font.GothamMedium
 		label.Text = "AZ-PRISM"
 		label.TextSize = math.floor(size * 0.72)
 		label.TextColor3 = textColor

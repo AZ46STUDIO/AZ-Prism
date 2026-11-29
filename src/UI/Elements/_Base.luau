@@ -79,7 +79,7 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 		row.Name = "row:" .. id
 		row.BackgroundTransparency = 1
 		row.BorderSizePixel = 0
-		row.Size = UDim2.new(1, 0, 0, opts.height or 30)
+		row.Size = UDim2.new(1, 0, 0, math.max(opts.height or 30, 40))
 		row.LayoutOrder = order
 		row.Parent = group.content
 
@@ -132,7 +132,7 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 		if group and group.content and not group._destroyed then
 			task.defer(function()
 				if not group._destroyed and not handle._destroyed then
-					group.content.Size = UDim2.new(1, 0, 0, group:_measureHeight())
+					group:_applyCollapsed(true)
 				end
 			end)
 		end
@@ -221,7 +221,7 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 		if group and not group._destroyed then
 			task.defer(function()
 				if not group._destroyed then
-					group.content.Size = UDim2.new(1, 0, 0, group:_measureHeight())
+					group:_applyCollapsed(true)
 				end
 			end)
 		end

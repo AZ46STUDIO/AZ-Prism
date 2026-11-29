@@ -200,6 +200,8 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 		parent = titlebar,
 	})
 
+	self.versionLabel = versionLabel
+
 	-- Window controls (min/max/close) -----------------------------------------
 	local controls = Instance.new("Frame")
 	controls.Name = "controls"
@@ -207,7 +209,7 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 	controls.BorderSizePixel = 0
 	controls.AnchorPoint = Vector2.new(1, 0)
 	controls.Position = UDim2.new(1, -8, 0, 0)
-	controls.Size = UDim2.fromOffset(92, 36)
+	controls.Size = UDim2.fromOffset(102, 36)
 	controls.ZIndex = 7
 	controls.Parent = titlebar
 
@@ -219,8 +221,8 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 		b.BorderSizePixel = 0
 		b.Text = ""
 		b.Selectable = true
-		b.Size = UDim2.fromOffset(26, 26)
-		b.Position = UDim2.new(0, (order - 1) * 30, 0, 5)
+		b.Size = UDim2.fromOffset(32, 32)
+		b.Position = UDim2.new(0, (order - 1) * 34, 0, 2)
 		b.ZIndex = 8
 		Style.register(ctx, b, { BackgroundColor3 = "bg.elevated" })
 		local c = Instance.new("UICorner")
@@ -244,12 +246,17 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 			self:minimize()
 		end
 	end)
-	Icons.render("chrome.minimize", 12, Color3.fromRGB(166, 173, 184)).Parent = self.minimizeBtn
+	local minIcon = Icons.render("minimize", 14, Color3.fromRGB(200, 205, 214))
+	minIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+	minIcon.Position = UDim2.fromScale(0.5, 0.5)
+	minIcon.Parent = self.minimizeBtn
 
 	self.maximizeBtn = makeControl("maximize", 2, function()
 		self:toggleFullscreen()
 	end)
-	self._maxIcon = Icons.render("chrome.maximize", 12, Color3.fromRGB(166, 173, 184))
+	self._maxIcon = Icons.render("maximize", 14, Color3.fromRGB(200, 205, 214))
+	self._maxIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+	self._maxIcon.Position = UDim2.fromScale(0.5, 0.5)
 	self._maxIcon.Parent = self.maximizeBtn
 
 	self.closeBtn = makeControl("close", 3, function()
@@ -268,7 +275,9 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 			self:destroy()
 		end
 	end)
-	local closeIcon = Icons.render("chrome.close", 12, Color3.fromRGB(229, 100, 92))
+	local closeIcon = Icons.render("close", 14, Color3.fromRGB(229, 100, 92))
+	closeIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+	closeIcon.Position = UDim2.fromScale(0.5, 0.5)
 	closeIcon.Parent = self.closeBtn
 
 	-- Body: sidebar + content --------------------------------------------------
@@ -292,18 +301,30 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 	sidebar.Parent = body
 	self.sidebar = sidebar
 
-	local sidebarList = Instance.new("UIListLayout")
-	sidebarList.FillDirection = Enum.FillDirection.Vertical
-	sidebarList.SortOrder = Enum.SortOrder.LayoutOrder
-	sidebarList.Padding = UDim.new(0, 4)
+	-- The layout is a sibling of tab buttons, never their parent. Scrolling
+	-- keeps all tabs reachable on short touch screens.
+	local sidebarList = Instance.new("ScrollingFrame")
+	sidebarList.Name = "tabs"
+	sidebarList.BackgroundTransparency = 1
+	sidebarList.BorderSizePixel = 0
+	sidebarList.Size = UDim2.new(1, 0, 1, -50)
+	sidebarList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	sidebarList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sidebarList.ScrollBarThickness = 3
+	Style.register(ctx, sidebarList, { ScrollBarImageColor3 = "outline.strong" })
+	sidebarList.ZIndex = 5
 	sidebarList.Parent = sidebar
 	self.sidebarList = sidebarList
-
+	local sidebarLayout = Instance.new("UIListLayout")
+	sidebarLayout.FillDirection = Enum.FillDirection.Vertical
+	sidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	sidebarLayout.Padding = UDim.new(0, 4)
+	sidebarLayout.Parent = sidebarList
 	local sidebarPad = Instance.new("UIPadding")
 	sidebarPad.PaddingTop = UDim.new(0, 8)
 	sidebarPad.PaddingLeft = UDim.new(0, 6)
 	sidebarPad.PaddingRight = UDim.new(0, 6)
-	sidebarPad.Parent = sidebar
+	sidebarPad.Parent = sidebarList
 
 	-- sidebar footer: logo watermark + version
 	local footer = Instance.new("Frame")
@@ -635,6 +656,18 @@ end
 --// Layout -------------------------------------------------------------------
 
 function Window._watchLayout(self: WindowHandle)
+	-- Give the content more room on narrow tablet/phone windows.
+	local function updateSidebarWidth()
+		local width = self.frame.AbsoluteSize.X
+		if width <= 0 then width = self.frame.Size.X.Offset end
+		local sidebarWidth = if width < 520 then 120 else 150
+		self.sidebar.Size = UDim2.new(0, sidebarWidth, 1, 0)
+		self.contentHost.Position = UDim2.fromOffset(sidebarWidth, 0)
+		self.contentHost.Size = UDim2.new(1, -sidebarWidth, 1, 0)
+		self.versionLabel.Visible = width >= 520
+	end
+	updateSidebarWidth()
+	self._sidebarLayoutConn = self.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateSidebarWidth)
 	-- Two columns when the content area is wide enough.
 	local conn: RBXScriptConnection? = nil
 	conn = self.contentHost:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
@@ -766,6 +799,7 @@ end
 function Window.addTab(self: WindowHandle, info: any): any
 	local tab = Tab.new(self.ctx, self, info)
 	table.insert(self.tabs, tab)
+	tab:setLayoutMode(self._wide == true)
 	if #self.tabs == 1 then
 		self:selectTab(tab, true)
 	end
@@ -911,8 +945,10 @@ function Window.toggleFullscreen(self: WindowHandle)
 	-- swap icon
 	if self._maxIcon then
 		self._maxIcon:Destroy()
-		local name = if self.fullscreen then "chrome.restore" else "chrome.maximize"
-		self._maxIcon = Icons.render(name, 12, Color3.fromRGB(166, 173, 184))
+		local name = if self.fullscreen then "restore" else "maximize"
+		self._maxIcon = Icons.render(name, 14, Color3.fromRGB(200, 205, 214))
+		self._maxIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+		self._maxIcon.Position = UDim2.fromScale(0.5, 0.5)
 		self._maxIcon.Parent = self.maximizeBtn
 	end
 end
@@ -1012,6 +1048,7 @@ function Window.destroy(self: WindowHandle)
 		self._themeConn,
 		self._inputConn,
 		self._layoutConn,
+		self._sidebarLayoutConn,
 	}
 	for _, c in ipairs(teardowns) do
 		if c then

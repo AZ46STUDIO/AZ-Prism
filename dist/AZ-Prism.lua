@@ -2894,7 +2894,7 @@ function Logo.create(opts: LogoOptions?): LogoHandle
 		label.BackgroundTransparency = 1
 		label.Size = UDim2.new(1, -size - 6, 1, 0)
 		label.Position = UDim2.fromOffset(size + 6, 0)
-		label.Font = Enum.Font.GothamSemibold
+		label.Font = Enum.Font.GothamMedium
 		label.Text = "AZ-PRISM"
 		label.TextSize = math.floor(size * 0.72)
 		label.TextColor3 = textColor
@@ -5757,7 +5757,7 @@ function Dialog.open(cfg: any): any?
 	title.Name = "title"
 	title.BackgroundTransparency = 1
 	title.BorderSizePixel = 0
-	title.Font = Enum.Font.GothamSemibold
+	title.Font = Enum.Font.GothamMedium
 	title.TextSize = 16
 	title.TextColor3 = if critical then Color3.fromRGB(229, 100, 92) else Color3.fromRGB(233, 236, 241)
 	title.TextXAlignment = Enum.TextXAlignment.Left
@@ -5965,10 +5965,12 @@ local Button = {}
 function Button.create(ctx: any, group: any, cfg: any): any
 	local handle, row, label, control = Base.create(ctx, group, cfg, "Button", {
 		stacked = true,
-		height = 34,
+		height = 42,
 	})
-	handle.control.Visible = false
 	label.Visible = false
+	control.Visible = true
+	control.Position = UDim2.fromOffset(0, 0)
+	control.Size = UDim2.fromScale(1, 1)
 
 	local btn = Instance.new("TextButton")
 	btn.Name = "button"
@@ -8791,9 +8793,7 @@ function KeybindBox.create(ctx: any, group: any, cfg: any): any
 					showWarning("Belegt: " .. conflictErr)
 				end
 			elseif input.UserInputType == Enum.UserInputType.MouseButton2
-				or input.UserInputType == Enum.UserInputType.MouseButton3
-				or input.UserInputType == Enum.UserInputType.MouseButton4
-				or input.UserInputType == Enum.UserInputType.MouseButton5 then
+				or input.UserInputType == Enum.UserInputType.MouseButton3 then
 				local newSpec = Keybind.specFromInput(input.UserInputType.Name, {})
 				if newSpec then
 					local ok, conflictErr = applySpec(newSpec)
@@ -8958,7 +8958,7 @@ function Label.create(ctx: any, group: any, cfg: any): any
 		if wrap then
 			task.defer(function()
 				if not handle._destroyed then
-					group.content.Size = UDim2.new(1, 0, 0, group:_measureHeight())
+					group:_applyCollapsed(true)
 				end
 			end)
 		end
@@ -9560,7 +9560,7 @@ function Segmented.create(ctx: any, group: any, cfg: any): any
 				btn.BackgroundColor3 = if selected then Color3.fromRGB(124, 147, 255) else Color3.new(0, 0, 0)
 				btn.BackgroundTransparency = if selected then 0 else 1
 				lbl.TextColor3 = if selected then Color3.fromRGB(14, 17, 22) else Color3.fromRGB(166, 173, 184)
-				lbl.Font = if selected then Enum.Font.GothamSemibold else Enum.Font.GothamMedium
+				lbl.Font = if selected then Enum.Font.GothamMedium else Enum.Font.GothamMedium
 			end
 		end
 	end
@@ -10225,7 +10225,7 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 		row.Name = "row:" .. id
 		row.BackgroundTransparency = 1
 		row.BorderSizePixel = 0
-		row.Size = UDim2.new(1, 0, 0, opts.height or 30)
+		row.Size = UDim2.new(1, 0, 0, math.max(opts.height or 30, 40))
 		row.LayoutOrder = order
 		row.Parent = group.content
 
@@ -10278,7 +10278,7 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 		if group and group.content and not group._destroyed then
 			task.defer(function()
 				if not group._destroyed and not handle._destroyed then
-					group.content.Size = UDim2.new(1, 0, 0, group:_measureHeight())
+					group:_applyCollapsed(true)
 				end
 			end)
 		end
@@ -10367,7 +10367,7 @@ function Base.create(ctx: Style.Ctx, group: any, cfg: any, typeName: string, opt
 		if group and not group._destroyed then
 			task.defer(function()
 				if not group._destroyed then
-					group.content.Size = UDim2.new(1, 0, 0, group:_measureHeight())
+					group:_applyCollapsed(true)
 				end
 			end)
 		end
@@ -10487,8 +10487,8 @@ function Group.new(ctx: Style.Ctx, column: Frame, info: GroupInfo): GroupHandle
 	holder.Name = "group:" .. info.id
 	holder.BackgroundTransparency = 1
 	holder.BorderSizePixel = 0
-	holder.Size = UDim2.new(1, 0, 0, 0) -- grows via automatic below
-	holder.AutomaticSize = Enum.AutomaticSize.Y
+	holder.Size = UDim2.new(1, 0, 0, 42)
+	holder.AutomaticSize = Enum.AutomaticSize.None
 	holder.LayoutOrder = info.order or 0
 	holder.Parent = column
 	self.frame = holder
@@ -10522,7 +10522,7 @@ function Group.new(ctx: Style.Ctx, column: Frame, info: GroupInfo): GroupHandle
 	header.AutoButtonColor = false
 	header.BackgroundTransparency = 1
 	header.BorderSizePixel = 0
-	header.Size = UDim2.new(1, 0, 0, 36)
+	header.Size = UDim2.new(1, 0, 0, 42)
 	header.Text = ""
 	header.ZIndex = 2
 	header.Selectable = true
@@ -10557,7 +10557,7 @@ function Group.new(ctx: Style.Ctx, column: Frame, info: GroupInfo): GroupHandle
 	content.BackgroundTransparency = 1
 	content.BorderSizePixel = 0
 	content.ClipsDescendants = true
-	content.Position = UDim2.fromOffset(0, 36)
+	content.Position = UDim2.fromOffset(0, 42)
 	content.Size = UDim2.new(1, 0, 0, 0)
 	content.ZIndex = 1
 	content.Parent = holder
@@ -10577,6 +10577,11 @@ function Group.new(ctx: Style.Ctx, column: Frame, info: GroupInfo): GroupHandle
 	layout.Parent = content
 	self.layout = layout
 	self._contentLayout = layout
+	-- Roblox recalculates list sizes after layout, not synchronously when a
+	-- row is parented. Keep both the clipping region and card in sync.
+	self._contentSizeConn = layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		if not self._destroyed then self:_applyCollapsed(true) end
+	end)
 
 	-- Description (optional, appears above rows when set)
 	if info.description then
@@ -10619,12 +10624,14 @@ function Group._applyCollapsed(self: GroupHandle, instant: boolean?)
 	local target = if self.collapsed then 0 else self:_measureHeight()
 	if instant then
 		self.content.Size = UDim2.new(1, 0, 0, target)
+		self.frame.Size = UDim2.new(1, 0, 0, 42 + target)
 		self.chevron.Rotation = if self.collapsed then 0 else 180
 		self.header.LayoutOrder = 0
 		return
 	end
 	local Animation = require(script.Parent.Parent.Core.Animation)
 	Animation.to(self.content, { Size = UDim2.new(1, 0, 0, target) }, { duration = 0.18 })
+	Animation.to(self.frame, { Size = UDim2.new(1, 0, 0, 42 + target) }, { duration = 0.18 })
 	Animation.to(self.chevron, { Rotation = if self.collapsed then 0 else 180 }, { duration = 0.18, style = Enum.EasingStyle.Quad })
 end
 
@@ -10674,7 +10681,7 @@ function Group.setDescription(self: GroupHandle, text: string?)
 		-- re-measure after text change
 		task.defer(function()
 			if not self._destroyed then
-				self.content.Size = UDim2.new(1, 0, 0, self:_measureHeight())
+				self:_applyCollapsed(true)
 			end
 		end)
 	end
@@ -10730,7 +10737,7 @@ function Group._registerElement(self: GroupHandle, handle: any)
 	if not self.collapsed then
 		task.defer(function()
 			if not self._destroyed then
-				self.content.Size = UDim2.new(1, 0, 0, self:_measureHeight())
+				self:_applyCollapsed(true)
 			end
 		end)
 	end
@@ -10750,6 +10757,10 @@ function Group.destroy(self: GroupHandle)
 		return
 	end
 	self._destroyed = true
+	if self._contentSizeConn then
+		self._contentSizeConn:Disconnect()
+		self._contentSizeConn = nil
+	end
 	for _, el in ipairs(self.elements) do
 		if el.destroy then
 			pcall(function()
@@ -12021,7 +12032,7 @@ local function tokenColor(theme: Theme.ThemeInstance, path: string): Color3?
 end
 
 local FONT_MAP: { [string]: Enum.Font } = {
-	GothamSemibold = Enum.Font.GothamSemibold,
+	GothamSemibold = Enum.Font.GothamMedium,
 	GothamMedium = Enum.Font.GothamMedium,
 	Gotham = Enum.Font.Gotham,
 	SourceSans = Enum.Font.SourceSans,
@@ -12482,10 +12493,14 @@ function SubTab.new(ctx: Style.Ctx, tab: any, info: any): SubTabHandle
 	-- Ensure the tab has a subtab strip ---------------------------------------
 	local strip = tab._subtabStrip
 	if not strip then
-		strip = Instance.new("Frame")
+		strip = Instance.new("ScrollingFrame")
 		strip.Name = "subtab-strip"
 		strip.BackgroundTransparency = 1
 		strip.BorderSizePixel = 0
+		strip.CanvasSize = UDim2.new(0, 0, 0, 0)
+		strip.AutomaticCanvasSize = Enum.AutomaticSize.X
+		strip.ScrollBarThickness = 3
+		strip.ScrollingDirection = Enum.ScrollingDirection.X
 		strip.Position = UDim2.fromOffset(0, 0)
 		strip.Size = UDim2.new(1, 0, 0, 34)
 		strip.Parent = tab.container
@@ -12509,7 +12524,7 @@ function SubTab.new(ctx: Style.Ctx, tab: any, info: any): SubTabHandle
 	btn.BorderSizePixel = 0
 	btn.Text = ""
 	btn.Selectable = true
-	btn.Size = UDim2.fromOffset(0, 26)
+	btn.Size = UDim2.fromOffset(0, 34)
 	btn.AutomaticSize = Enum.AutomaticSize.X
 	btn.LayoutOrder = info.order or (#tab.subtabs + 1)
 	Style.register(ctx, btn, { BackgroundColor3 = "bg.elevated" })
@@ -12633,10 +12648,12 @@ function SubTab.setIcon(self: SubTabHandle, icon: string?)
 end
 
 function SubTab.addGroup(self: SubTabHandle, info: any): any
-	local column = if info.side == "right" then self.rightColumn else self.leftColumn
+	local column = if self._twoColumns and info.side == "right" then self.rightColumn else self.leftColumn
 	local group = Group.new(self.ctx, column, info)
 	group._tab = self.tab
 	group._subtab = self
+	group._requestedSide = info.side
+	group.frame.LayoutOrder = info.order or (#self.groups + 1)
 	table.insert(self.groups, group)
 	return group
 end
@@ -12677,14 +12694,13 @@ function SubTab.hide(self: SubTabHandle, instant: boolean?)
 end
 
 function SubTab.setLayoutMode(self: SubTabHandle, twoColumns: boolean)
-	if twoColumns then
-		self.columnsLayout.FillDirection = Enum.FillDirection.Horizontal
-		self.leftColumn.Size = UDim2.new(0.5, -7, 1, 0)
-		self.rightColumn.Size = UDim2.new(0.5, -7, 1, 0)
-	else
-		self.columnsLayout.FillDirection = Enum.FillDirection.Vertical
-		self.leftColumn.Size = UDim2.new(1, 0, 0.5, -7)
-		self.rightColumn.Size = UDim2.new(1, 0, 0.5, -7)
+	self._twoColumns = twoColumns
+	self.columnsLayout.FillDirection = Enum.FillDirection.Horizontal
+	self.leftColumn.Size = if twoColumns then UDim2.new(0.5, -7, 1, 0) else UDim2.fromScale(1, 1)
+	self.rightColumn.Size = UDim2.new(0.5, -7, 1, 0)
+	self.rightColumn.Visible = twoColumns
+	for _, group in ipairs(self.groups) do
+		group.frame.Parent = if twoColumns and group._requestedSide == "right" then self.rightColumn else self.leftColumn
 	end
 end
 
@@ -12791,7 +12807,7 @@ function Tab.new(ctx: Style.Ctx, window: any, info: TabInfo): TabHandle
 	btn.BorderSizePixel = 0
 	btn.Text = ""
 	btn.Selectable = true
-	btn.Size = UDim2.new(1, -12, 0, 34)
+	btn.Size = UDim2.new(1, 0, 0, 42)
 	btn.LayoutOrder = info.order or 0
 	btn.Parent = window.sidebarList
 	self.button = btn
@@ -12829,7 +12845,7 @@ function Tab.new(ctx: Style.Ctx, window: any, info: TabInfo): TabHandle
 		text = info.label,
 		size = UDim2.new(1, -labelOffset - 8, 1, 0),
 		position = UDim2.fromOffset(labelOffset, 0),
-		color = "text.muted",
+		color = "text.secondary",
 		font = "font.label",
 		textSize = "size.textLabel",
 		align = Enum.TextXAlignment.Left,
@@ -12844,7 +12860,7 @@ function Tab.new(ctx: Style.Ctx, window: any, info: TabInfo): TabHandle
 		activeBar.Visible = active
 		label.TextColor3 = if active
 			then Color3.fromRGB(233, 236, 241)
-			else Color3.fromRGB(118, 126, 138)
+			else Color3.fromRGB(166, 173, 184)
 		if active and iconHolder then
 			-- brighten icon glyphs
 			for _, d in ipairs(iconHolder:GetDescendants()) do
@@ -12857,9 +12873,9 @@ function Tab.new(ctx: Style.Ctx, window: any, info: TabInfo): TabHandle
 		elseif iconHolder then
 			for _, d in ipairs(iconHolder:GetDescendants()) do
 				if d:IsA("TextLabel") then
-					d.TextColor3 = Color3.fromRGB(118, 126, 138)
+					d.TextColor3 = Color3.fromRGB(166, 173, 184)
 				elseif d:IsA("Frame") then
-					d.BackgroundColor3 = Color3.fromRGB(118, 126, 138)
+					d.BackgroundColor3 = Color3.fromRGB(166, 173, 184)
 				end
 			end
 		end
@@ -12964,6 +12980,7 @@ function Tab.addSubTab(self: TabHandle, info: any): any
 	local SubTab = require(script.Parent.SubTab)
 	local st = SubTab.new(self.ctx, self, info)
 	table.insert(self.subtabs, st)
+	st:setLayoutMode(self.window._wide == true)
 	-- first subtab becomes active automatically
 	if not self.activeSubTab then
 		self:showSubTab(st, true)
@@ -12990,9 +13007,11 @@ function Tab.addGroup(self: TabHandle, info: any): any
 	if self.activeSubTab then
 		return self.activeSubTab:addGroup(info)
 	end
-	local column = if info.side == "right" then self.rightColumn else self.leftColumn
+	local column = if self._twoColumns and info.side == "right" then self.rightColumn else self.leftColumn
 	local group = Group.new(self.ctx, column, info)
 	group._tab = self
+	group._requestedSide = info.side
+	group.frame.LayoutOrder = info.order or (#self.groups + 1)
 	table.insert(self.groups, group)
 	return group
 end
@@ -13062,16 +13081,14 @@ end
 
 -- Responsive layout: called by the window when content width changes.
 function Tab.setLayoutMode(self: TabHandle, twoColumns: boolean)
-	if twoColumns then
-		self.columnsLayout.FillDirection = Enum.FillDirection.Horizontal
-		self.leftColumn.Size = UDim2.new(0.5, -7, 1, 0)
-		self.rightColumn.Size = UDim2.new(0.5, -7, 1, 0)
-		self.rightColumn.Visible = true
-	else
-		self.columnsLayout.FillDirection = Enum.FillDirection.Vertical
-		self.leftColumn.Size = UDim2.new(1, 0, 0.5, -7)
-		self.rightColumn.Size = UDim2.new(1, 0, 0.5, -7)
-		self.rightColumn.Visible = true
+	self._twoColumns = twoColumns
+	self.columnsLayout.FillDirection = Enum.FillDirection.Horizontal
+	self.leftColumn.Size = if twoColumns then UDim2.new(0.5, -7, 1, 0) else UDim2.fromScale(1, 1)
+	self.rightColumn.Size = UDim2.new(0.5, -7, 1, 0)
+	self.rightColumn.Visible = twoColumns
+	-- On narrow screens all cards share one full-height scrolling surface.
+	for _, group in ipairs(self.groups) do
+		group.frame.Parent = if twoColumns and group._requestedSide == "right" then self.rightColumn else self.leftColumn
 	end
 end
 
@@ -13510,6 +13527,8 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 		parent = titlebar,
 	})
 
+	self.versionLabel = versionLabel
+
 	-- Window controls (min/max/close) -----------------------------------------
 	local controls = Instance.new("Frame")
 	controls.Name = "controls"
@@ -13517,7 +13536,7 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 	controls.BorderSizePixel = 0
 	controls.AnchorPoint = Vector2.new(1, 0)
 	controls.Position = UDim2.new(1, -8, 0, 0)
-	controls.Size = UDim2.fromOffset(92, 36)
+	controls.Size = UDim2.fromOffset(102, 36)
 	controls.ZIndex = 7
 	controls.Parent = titlebar
 
@@ -13529,8 +13548,8 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 		b.BorderSizePixel = 0
 		b.Text = ""
 		b.Selectable = true
-		b.Size = UDim2.fromOffset(26, 26)
-		b.Position = UDim2.new(0, (order - 1) * 30, 0, 5)
+		b.Size = UDim2.fromOffset(32, 32)
+		b.Position = UDim2.new(0, (order - 1) * 34, 0, 2)
 		b.ZIndex = 8
 		Style.register(ctx, b, { BackgroundColor3 = "bg.elevated" })
 		local c = Instance.new("UICorner")
@@ -13554,12 +13573,17 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 			self:minimize()
 		end
 	end)
-	Icons.render("chrome.minimize", 12, Color3.fromRGB(166, 173, 184)).Parent = self.minimizeBtn
+	local minIcon = Icons.render("minimize", 14, Color3.fromRGB(200, 205, 214))
+	minIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+	minIcon.Position = UDim2.fromScale(0.5, 0.5)
+	minIcon.Parent = self.minimizeBtn
 
 	self.maximizeBtn = makeControl("maximize", 2, function()
 		self:toggleFullscreen()
 	end)
-	self._maxIcon = Icons.render("chrome.maximize", 12, Color3.fromRGB(166, 173, 184))
+	self._maxIcon = Icons.render("maximize", 14, Color3.fromRGB(200, 205, 214))
+	self._maxIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+	self._maxIcon.Position = UDim2.fromScale(0.5, 0.5)
 	self._maxIcon.Parent = self.maximizeBtn
 
 	self.closeBtn = makeControl("close", 3, function()
@@ -13578,7 +13602,9 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 			self:destroy()
 		end
 	end)
-	local closeIcon = Icons.render("chrome.close", 12, Color3.fromRGB(229, 100, 92))
+	local closeIcon = Icons.render("close", 14, Color3.fromRGB(229, 100, 92))
+	closeIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+	closeIcon.Position = UDim2.fromScale(0.5, 0.5)
 	closeIcon.Parent = self.closeBtn
 
 	-- Body: sidebar + content --------------------------------------------------
@@ -13602,18 +13628,30 @@ function Window.new(ctx: Style.Ctx, info: WindowInfo): WindowHandle
 	sidebar.Parent = body
 	self.sidebar = sidebar
 
-	local sidebarList = Instance.new("UIListLayout")
-	sidebarList.FillDirection = Enum.FillDirection.Vertical
-	sidebarList.SortOrder = Enum.SortOrder.LayoutOrder
-	sidebarList.Padding = UDim.new(0, 4)
+	-- The layout is a sibling of tab buttons, never their parent. Scrolling
+	-- keeps all tabs reachable on short touch screens.
+	local sidebarList = Instance.new("ScrollingFrame")
+	sidebarList.Name = "tabs"
+	sidebarList.BackgroundTransparency = 1
+	sidebarList.BorderSizePixel = 0
+	sidebarList.Size = UDim2.new(1, 0, 1, -50)
+	sidebarList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	sidebarList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sidebarList.ScrollBarThickness = 3
+	Style.register(ctx, sidebarList, { ScrollBarImageColor3 = "outline.strong" })
+	sidebarList.ZIndex = 5
 	sidebarList.Parent = sidebar
 	self.sidebarList = sidebarList
-
+	local sidebarLayout = Instance.new("UIListLayout")
+	sidebarLayout.FillDirection = Enum.FillDirection.Vertical
+	sidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	sidebarLayout.Padding = UDim.new(0, 4)
+	sidebarLayout.Parent = sidebarList
 	local sidebarPad = Instance.new("UIPadding")
 	sidebarPad.PaddingTop = UDim.new(0, 8)
 	sidebarPad.PaddingLeft = UDim.new(0, 6)
 	sidebarPad.PaddingRight = UDim.new(0, 6)
-	sidebarPad.Parent = sidebar
+	sidebarPad.Parent = sidebarList
 
 	-- sidebar footer: logo watermark + version
 	local footer = Instance.new("Frame")
@@ -13945,6 +13983,18 @@ end
 --// Layout -------------------------------------------------------------------
 
 function Window._watchLayout(self: WindowHandle)
+	-- Give the content more room on narrow tablet/phone windows.
+	local function updateSidebarWidth()
+		local width = self.frame.AbsoluteSize.X
+		if width <= 0 then width = self.frame.Size.X.Offset end
+		local sidebarWidth = if width < 520 then 120 else 150
+		self.sidebar.Size = UDim2.new(0, sidebarWidth, 1, 0)
+		self.contentHost.Position = UDim2.fromOffset(sidebarWidth, 0)
+		self.contentHost.Size = UDim2.new(1, -sidebarWidth, 1, 0)
+		self.versionLabel.Visible = width >= 520
+	end
+	updateSidebarWidth()
+	self._sidebarLayoutConn = self.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(updateSidebarWidth)
 	-- Two columns when the content area is wide enough.
 	local conn: RBXScriptConnection? = nil
 	conn = self.contentHost:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
@@ -14076,6 +14126,7 @@ end
 function Window.addTab(self: WindowHandle, info: any): any
 	local tab = Tab.new(self.ctx, self, info)
 	table.insert(self.tabs, tab)
+	tab:setLayoutMode(self._wide == true)
 	if #self.tabs == 1 then
 		self:selectTab(tab, true)
 	end
@@ -14221,8 +14272,10 @@ function Window.toggleFullscreen(self: WindowHandle)
 	-- swap icon
 	if self._maxIcon then
 		self._maxIcon:Destroy()
-		local name = if self.fullscreen then "chrome.restore" else "chrome.maximize"
-		self._maxIcon = Icons.render(name, 12, Color3.fromRGB(166, 173, 184))
+		local name = if self.fullscreen then "restore" else "maximize"
+		self._maxIcon = Icons.render(name, 14, Color3.fromRGB(200, 205, 214))
+		self._maxIcon.AnchorPoint = Vector2.new(0.5, 0.5)
+		self._maxIcon.Position = UDim2.fromScale(0.5, 0.5)
 		self._maxIcon.Parent = self.maximizeBtn
 	end
 end
@@ -14322,6 +14375,7 @@ function Window.destroy(self: WindowHandle)
 		self._themeConn,
 		self._inputConn,
 		self._layoutConn,
+		self._sidebarLayoutConn,
 	}
 	for _, c in ipairs(teardowns) do
 		if c then

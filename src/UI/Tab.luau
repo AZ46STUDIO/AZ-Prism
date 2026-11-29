@@ -67,7 +67,7 @@ function Tab.new(ctx: Style.Ctx, window: any, info: TabInfo): TabHandle
 	btn.BorderSizePixel = 0
 	btn.Text = ""
 	btn.Selectable = true
-	btn.Size = UDim2.new(1, -12, 0, 34)
+	btn.Size = UDim2.new(1, 0, 0, 42)
 	btn.LayoutOrder = info.order or 0
 	btn.Parent = window.sidebarList
 	self.button = btn
@@ -105,7 +105,7 @@ function Tab.new(ctx: Style.Ctx, window: any, info: TabInfo): TabHandle
 		text = info.label,
 		size = UDim2.new(1, -labelOffset - 8, 1, 0),
 		position = UDim2.fromOffset(labelOffset, 0),
-		color = "text.muted",
+		color = "text.secondary",
 		font = "font.label",
 		textSize = "size.textLabel",
 		align = Enum.TextXAlignment.Left,
@@ -120,7 +120,7 @@ function Tab.new(ctx: Style.Ctx, window: any, info: TabInfo): TabHandle
 		activeBar.Visible = active
 		label.TextColor3 = if active
 			then Color3.fromRGB(233, 236, 241)
-			else Color3.fromRGB(118, 126, 138)
+			else Color3.fromRGB(166, 173, 184)
 		if active and iconHolder then
 			-- brighten icon glyphs
 			for _, d in ipairs(iconHolder:GetDescendants()) do
@@ -133,9 +133,9 @@ function Tab.new(ctx: Style.Ctx, window: any, info: TabInfo): TabHandle
 		elseif iconHolder then
 			for _, d in ipairs(iconHolder:GetDescendants()) do
 				if d:IsA("TextLabel") then
-					d.TextColor3 = Color3.fromRGB(118, 126, 138)
+					d.TextColor3 = Color3.fromRGB(166, 173, 184)
 				elseif d:IsA("Frame") then
-					d.BackgroundColor3 = Color3.fromRGB(118, 126, 138)
+					d.BackgroundColor3 = Color3.fromRGB(166, 173, 184)
 				end
 			end
 		end
@@ -240,6 +240,7 @@ function Tab.addSubTab(self: TabHandle, info: any): any
 	local SubTab = require(script.Parent.SubTab)
 	local st = SubTab.new(self.ctx, self, info)
 	table.insert(self.subtabs, st)
+	st:setLayoutMode(self.window._wide == true)
 	-- first subtab becomes active automatically
 	if not self.activeSubTab then
 		self:showSubTab(st, true)
@@ -266,9 +267,11 @@ function Tab.addGroup(self: TabHandle, info: any): any
 	if self.activeSubTab then
 		return self.activeSubTab:addGroup(info)
 	end
-	local column = if info.side == "right" then self.rightColumn else self.leftColumn
+	local column = if self._twoColumns and info.side == "right" then self.rightColumn else self.leftColumn
 	local group = Group.new(self.ctx, column, info)
 	group._tab = self
+	group._requestedSide = info.side
+	group.frame.LayoutOrder = info.order or (#self.groups + 1)
 	table.insert(self.groups, group)
 	return group
 end
@@ -338,16 +341,14 @@ end
 
 -- Responsive layout: called by the window when content width changes.
 function Tab.setLayoutMode(self: TabHandle, twoColumns: boolean)
-	if twoColumns then
-		self.columnsLayout.FillDirection = Enum.FillDirection.Horizontal
-		self.leftColumn.Size = UDim2.new(0.5, -7, 1, 0)
-		self.rightColumn.Size = UDim2.new(0.5, -7, 1, 0)
-		self.rightColumn.Visible = true
-	else
-		self.columnsLayout.FillDirection = Enum.FillDirection.Vertical
-		self.leftColumn.Size = UDim2.new(1, 0, 0.5, -7)
-		self.rightColumn.Size = UDim2.new(1, 0, 0.5, -7)
-		self.rightColumn.Visible = true
+	self._twoColumns = twoColumns
+	self.columnsLayout.FillDirection = Enum.FillDirection.Horizontal
+	self.leftColumn.Size = if twoColumns then UDim2.new(0.5, -7, 1, 0) else UDim2.fromScale(1, 1)
+	self.rightColumn.Size = UDim2.new(0.5, -7, 1, 0)
+	self.rightColumn.Visible = twoColumns
+	-- On narrow screens all cards share one full-height scrolling surface.
+	for _, group in ipairs(self.groups) do
+		group.frame.Parent = if twoColumns and group._requestedSide == "right" then self.rightColumn else self.leftColumn
 	end
 end
 

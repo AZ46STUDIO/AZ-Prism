@@ -36,7 +36,7 @@ function Label.create(ctx: any, group: any, cfg: any): any
 		if wrap then
 			task.defer(function()
 				if not handle._destroyed then
-					group.content.Size = UDim2.new(1, 0, 0, group:_measureHeight())
+					group:_applyCollapsed(true)
 				end
 			end)
 		end
